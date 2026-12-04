@@ -1,6 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
 import { noteSources, noteHref, safeSlug } from '../src/lib/publishing';
+import { TOOLS_ORIGIN } from '../src/lib/tool-embeds';
 
 const site = path.resolve(import.meta.dirname, '..');
 const dist = path.join(site, 'dist');
@@ -19,7 +21,40 @@ fs.rmSync(output, { recursive: true, force: true });
 fs.mkdirSync(output, { recursive: true });
 fs.cpSync(dist, path.join(output, 'static'), { recursive: true });
 
+const walk = (directory: string): string[] => fs.readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+  const file = path.join(directory, entry.name);
+  return entry.isDirectory() ? walk(file) : [path.relative(dist, file).split(path.sep).join('/')];
+});
+
+// Pages carry small inline scripts. Hash exactly those rendered in this build so the
+// policy allows them and nothing else; it is regenerated with every package.
+const inlineScripts = new Set<string>();
+for (const file of walk(dist).filter((file) => file.endsWith('.html'))) {
+  for (const [, body] of fs.readFileSync(path.join(dist, file), 'utf8').matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)) {
+    inlineScripts.add(`'sha256-${createHash('sha256').update(body).digest('base64')}'`);
+  }
+}
+const contentSecurityPolicy = [
+  "default-src 'self'",
+  `script-src 'self' ${[...inlineScripts].sort().join(' ')}`.trim(),
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob:",
+  "font-src 'self'",
+  "connect-src 'self'",
+  `frame-src ${TOOLS_ORIGIN}`,
+  "object-src 'none'",
+  "base-uri 'none'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+].join('; ');
+
 const routes: Route[] = [
+  { src: '^/.*$', headers: {
+    'Content-Security-Policy': contentSecurityPolicy,
+    'X-Content-Type-Options': 'nosniff',
+    'Referrer-Policy': 'strict-origin-when-cross-origin',
+    'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
+  }, continue: true },
   { src: '^/_astro/.*$', headers: { 'Cache-Control': 'public, max-age=31536000, immutable' }, continue: true },
 ];
 const aliases = new Set<string>();
@@ -32,10 +67,6 @@ for (const note of noteSources()) {
   }
 }
 
-const walk = (directory: string): string[] => fs.readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
-  const file = path.join(directory, entry.name);
-  return entry.isDirectory() ? walk(file) : [path.relative(dist, file).split(path.sep).join('/')];
-});
 for (const file of walk(dist)) {
   if (file !== 'index.html' && !file.endsWith('/index.html')) continue;
   const slug = file === 'index.html' ? '' : file.slice(0, -'/index.html'.length);
