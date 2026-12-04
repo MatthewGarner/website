@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 
 test('the deployable package keeps old URLs, canonical pages and genuine 404 responses', () => {
   execFileSync(process.execPath, ['--import', 'tsx', 'scripts/package-vercel.ts']);
@@ -24,4 +25,27 @@ test('the deployable package keeps old URLs, canonical pages and genuine 404 res
   const files = fs.readdirSync('.vercel/output/static', { recursive: true }).map(String);
   assert.ok(files.every((file) => !/\.(?:md|ts|astro|map)$/.test(file)));
   assert.ok(!files.some((file) => /(?:^|\/)(?:private|templates|tests)(?:\/|$)/.test(file)));
+});
+
+test('every response carries the security headers, allowing only this build\'s inline scripts', () => {
+  execFileSync(process.execPath, ['--import', 'tsx', 'scripts/package-vercel.ts']);
+  const { routes } = JSON.parse(fs.readFileSync('.vercel/output/config.json', 'utf8'));
+  const first = routes[0];
+  assert.equal(first.src, '^/.*$');
+  assert.equal(first.continue, true);
+  assert.equal(first.headers['X-Content-Type-Options'], 'nosniff');
+  assert.equal(first.headers['Referrer-Policy'], 'strict-origin-when-cross-origin');
+  const csp: string = first.headers['Content-Security-Policy'];
+  assert.match(csp, /frame-src https:\/\/tools\.matthewgarner\.me(;|$)/);
+  assert.match(csp, /frame-ancestors 'none'/);
+  const scriptSrc = csp.split('; ').find((part) => part.startsWith('script-src '))!;
+  assert.doesNotMatch(scriptSrc, /unsafe-inline|unsafe-eval/);
+  const allowed = new Set(scriptSrc.match(/'sha256-[^']+'/g));
+  const pages = fs.readdirSync('.vercel/output/static', { recursive: true }).map(String).filter((file) => file.endsWith('.html'));
+  for (const page of pages) {
+    const html = fs.readFileSync(`.vercel/output/static/${page}`, 'utf8');
+    for (const [, body] of html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)) {
+      assert.ok(allowed.has(`'sha256-${createHash('sha256').update(body).digest('base64')}'`), `${page} has an inline script the policy blocks`);
+    }
+  }
 });
