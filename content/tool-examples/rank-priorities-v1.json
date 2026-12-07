@@ -1,6 +1,6 @@
 {
+  "interface": 1,
   "tool": "rank",
-  "version": 1,
   "view": "ranking",
   "state": {
     "c": [

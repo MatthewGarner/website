@@ -56,5 +56,5 @@ if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.ar
     throw new Error('Usage: npm run sync:tool-contract -- /path/to/tools/embed/portable [--check]');
   }
   const result = await syncToolContract(directories[0], destination, args.includes('--check'));
-  console.log(`${result.changed ? 'Synced' : 'Verified'} the portable contract for ${result.tools} versioned tools.`);
+  console.log(`${result.changed ? 'Synced' : 'Verified'} the portable contract for ${result.tools} tools.`);
 }

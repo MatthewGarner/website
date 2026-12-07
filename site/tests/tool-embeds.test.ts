@@ -29,7 +29,7 @@ test('mistyped options, unsafe paths and unsupported models fail publishing', as
     await assert.rejects(renderer.render(`\`\`\`tool\n${source}\n\`\`\``));
   }
   const example = readExample('flow-queues-v1');
-  assert.throws(() => validateExample({ ...example, version: 2 }), /Unsupported/);
+  assert.throws(() => validateExample({ ...example, version: 2 }), /no version/);
   assert.throws(() => validateExample({ ...example, seed: 42 }), /fixed seed/);
   assert.throws(() => validateExample({ ...example, params: { ...example.params, demandPerWeek: -1 } }), /Invalid Flow/);
   assert.throws(() => validateExample({ ...example, controls: ['team'] }), /controls/);
@@ -53,7 +53,7 @@ test('examples cannot read through symlinks and their configuration stays out of
 
 
 const manifestFor = (definition: typeof toolCatalogue.tools[number]) => ({
-  tool: definition.id, version: definition.version, view: definition.defaultView,
+  interface: 1 as const, tool: definition.id, view: definition.defaultView,
   title: definition.title, summary: definition.description,
   image: '/images/demonstrations/flow-queues-v1.svg', alt: 'Test illustration',
   state: structuredClone(definition.initialState),
@@ -68,6 +68,8 @@ test('every exported tool can create a validated article URL without tool-specif
     const embedded = new URL(urls.src);
     assert.equal(embedded.origin, 'https://tools.matthewgarner.me');
     assert.equal(embedded.pathname, definition.route);
+    assert.equal(definition.route, `/embed/${definition.id}/`);
+    assert.ok(urls.src.startsWith(`https://tools.matthewgarner.me/embed/${definition.id}/#`));
     assert.deepEqual(JSON.parse(decodeURIComponent(embedded.hash.slice(1))), {
       state: definition.initialState, view: definition.defaultView, controls: example.controls,
     });
@@ -88,7 +90,11 @@ test('generic authoring rejects malformed state, unknown views and repeated or u
   assert.throws(() => validateExample({ ...example, controls: undefined }), /explicit|controls/);
   assert.throws(() => validateExample({ ...example, state: JSON.parse('{"__proto__":{}}') }), /property/);
   assert.throws(() => validateExample({ ...example, state: { ...example.state, w: Infinity } }), /finite/);
-  assert.throws(() => validateExample({ ...example, version: '1' }), /Unsupported/);
+  assert.throws(() => validateExample({ ...example, version: '1' }), /no version/);
+  assert.throws(() => validateExample({ ...example, version: 1 }), /re-create the example/);
+  assert.throws(() => { const { interface: _unused, ...bare } = example; validateExample(bare); }, /"interface": 1/);
+  assert.throws(() => validateExample({ ...example, interface: 2 }), /"interface": 1/);
+  assert.throws(() => validateExample({ ...example, tool: 'no-such-tool' }), /Unsupported tool/);
   assert.throws(() => validateExample({ ...example, url: 'https://example.com' }), /Unknown/);
   const immutable = validateExample({ ...example, controls: [] });
   assert.deepEqual(immutable.controls, []);
@@ -108,7 +114,7 @@ test('a new catalogue tool renders using the same safe figure path as a legacy e
     fs.writeFileSync(path.join(root, 'tool-examples/rank-example.json'), JSON.stringify({ ...manifestFor(definition), image: '/images/example.svg', title }));
     const renderer = await createMarkdownProcessor({ remarkPlugins: [[articleTools, { root }]] });
     const { code } = await renderer.render('```tool\nexample: rank-example\n```');
-    assert.match(code, /data-tool-src="https:\/\/tools.matthewgarner.me\/embed\/rank\/v1\//);
+    assert.match(code, /data-tool-src="https:\/\/tools.matthewgarner.me\/embed\/rank\/#/);
     assert.match(code, /src="\/images\/example.svg"/);
     // Astro can serialize literal angle brackets safely inside quoted attributes.
     // Only a literal quote could escape that attribute; it must remain encoded.

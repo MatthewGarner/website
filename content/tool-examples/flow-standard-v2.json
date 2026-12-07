@@ -1,6 +1,6 @@
 {
+  "interface": 1,
   "tool": "flow",
-  "version": 2,
   "view": "queue",
   "state": {
     "d": 8,
