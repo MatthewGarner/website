@@ -67,7 +67,7 @@
     "wobble"
   ],
   "title": "Rank — Priority stability",
-  "summary": "2 of the top 3 are settled. Resume position, Reading reminders make the cut under any reasonable weights. The remaining 1 place is a genuine tie between Home widget, Club challenges — the framework can’t decide it, so decide it on strategy or sequencing. Illustrative uncertainty in stated scores and weights.",
+  "summary": "2 of the top 3 are settled. Resume position makes the cut under any reasonable weights. Reading reminders makes the cut in 96% of reasonable weightings. The remaining place is a genuine tie between Home widget and Club challenges — the framework can’t decide it, so decide it on strategy or sequencing. Illustrative uncertainty in stated scores and weights.",
   "image": "/assets/tool-examples/rank-priorities-v1.png",
-  "alt": "2 of the top 3 are settled. Resume position, Reading reminders make the cut under any reasonable weights. The remaining 1 place is a genuine tie between Home widget, Club challenges — the framework can’t decide it, so decide it on strategy or sequencing. Illustrative uncertainty in stated scores and weights."
+  "alt": "2 of the top 3 are settled. Resume position makes the cut under any reasonable weights. Reading reminders makes the cut in 96% of reasonable weightings. The remaining place is a genuine tie between Home widget and Club challenges — the framework can’t decide it, so decide it on strategy or sequencing. Illustrative uncertainty in stated scores and weights."
 }
