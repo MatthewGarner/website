@@ -39,6 +39,18 @@ test('two article figures load independently, match appearance and restore their
   await expect(figures.first().locator('.tool-demo-poster')).toBeVisible();
 });
 
+test('a standard example opens the live, versionless tool address', async ({ page }) => {
+  await page.route('https://tools.matthewgarner.me/embed/**', route => route.fulfill({ contentType: 'text/html', body: child }));
+  await page.goto('/tool-embed-standard-sample');
+  const figure = page.locator('.tool-demo');
+  await figure.getByRole('button').focus();
+  await page.keyboard.press('Enter');
+  await expect(figure).toHaveAttribute('data-tool-state', 'ready');
+  const src = await figure.locator('iframe').getAttribute('src');
+  expect(src).toMatch(/^https:\/\/tools\.matthewgarner\.me\/embed\/rank\/(?:\?[^#]*)?#/);
+  expect(src).not.toMatch(/\/v\d+\//);
+});
+
 test('a blocked frame retains its figure and usable full-tool link', async ({ page }) => {
   await page.route('https://tools.matthewgarner.me/embed/**', route => route.abort());
   await page.goto('/tool-embed-sample');
