@@ -7,9 +7,22 @@ const text = (value, label, max = 2000) => {
   return value;
 };
 
+/* Exactly what a definition may declare. Anything else, including a version, is an error. */
+export const DEFINITION_KEYS = Object.freeze(['id', 'title', 'description', 'status', 'defaultView', 'initialState', 'stateSchema', 'controls', 'views', 'fullTool', 'validate', 'actions', 'worker', 'project', 'stateLimits', 'draft', 'upgrade']);
+
+/* A state in an older shape becomes a current state; a current state returns unchanged. */
+export function upgradeState(definition, state){
+  if(definition.upgrade === undefined) return state;
+  if(typeof definition.upgrade !== 'function') fail('A definition upgrade must be a function.');
+  return definition.upgrade(state);
+}
+
 export function definitionMetadata(definition){
+  if(Object.hasOwn(definition, 'version')) fail('Tool definitions have no version.');
+  const unknown = Object.keys(definition).find(key => !DEFINITION_KEYS.includes(key));
+  if(unknown !== undefined) fail('Unknown tool definition property: ' + unknown + '.');
+  if(definition.upgrade !== undefined && typeof definition.upgrade !== 'function') fail('A definition upgrade must be a function.');
   if(typeof definition.id !== 'string' || !name.test(definition.id) || definition.id.length > 80) fail('Invalid tool identity.');
-  if(!Number.isSafeInteger(definition.version) || definition.version < 1) fail('Invalid tool version.');
   for(const field of ['title', 'description']) text(definition[field], field);
   if(!['active', 'archived', 'merged'].includes(definition.status)) fail('Invalid tool catalogue status.');
   const state = validateState(definition, definition.initialState);
@@ -47,7 +60,7 @@ export function definitionMetadata(definition){
   }
   if(!Object.hasOwn(views, definition.defaultView)) fail('The tool needs a default view.');
   fullToolURL(definition, state);
-  const metadata = {id:definition.id, version:definition.version, title:definition.title, description:definition.description,
+  const metadata = {id:definition.id, title:definition.title, description:definition.description,
     status:definition.status, defaultView:definition.defaultView, stateSchema:definition.stateSchema,
     initialState:state, controls, views, fullTool:definition.fullTool};
   if(definition.stateLimits) metadata.stateLimits = definition.stateLimits;
@@ -88,7 +101,7 @@ export function readExampleState(definition, hash){
   catch { fail('The example settings could not be read.'); }
   assertJSON(value);
   if(!value || typeof value !== 'object' || Array.isArray(value) || Object.keys(value).some(key => !['state', 'view', 'controls'].includes(key)) || !Object.hasOwn(value, 'state')) fail('Invalid example settings.');
-  const state=validateState(definition,value.state),selection=selectView(definition,value.view,value.controls);
+  const state=validateState(definition,upgradeState(definition,value.state)),selection=selectView(definition,value.view,value.controls);
   validateControls(definition,state,selection.controls);
   return {state,...selection};
 }
@@ -98,31 +111,23 @@ export function embedFragment({state, view, controls}){
 }
 
 /* Validate a portable catalogue without importing a renderer or model engine.
-   Domain parsing still belongs to the frozen definition and example command. */
+   One live entry per tool; domain parsing stays with the definition itself. */
 export function validateCatalogue(catalogue){
   assertJSON(catalogue,{maxBytes:16777216,maxNodes:1000000,maxDepth:40});
-  if(!catalogue || catalogue.schemaVersion!==1 || !Array.isArray(catalogue.tools) || !catalogue.tools.length || catalogue.tools.length>4096 || Object.keys(catalogue).some(key=>!['schemaVersion','tools'].includes(key)))fail('Invalid tool catalogue.');
+  if(!catalogue || catalogue.interface!==1 || !Array.isArray(catalogue.tools) || !catalogue.tools.length || catalogue.tools.length>4096 || Object.keys(catalogue).some(key=>!['interface','tools'].includes(key)))fail('Invalid tool catalogue.');
   const seen=new Set();
-  const allowed=['id','version','title','description','status','defaultView','stateSchema','initialState','controls','views','fullTool','stateLimits','route','modelDigest','definition','fonts'];
+  const allowed=['id','title','description','status','defaultView','stateSchema','initialState','controls','views','fullTool','stateLimits','route'];
   for(const entry of catalogue.tools){
     if(!entry || Object.keys(entry).some(key=>!allowed.includes(key)))fail('Invalid tool catalogue metadata.');
-    const identity=entry.id+'/'+entry.version;
-    if(seen.has(identity))fail('Duplicate tool version in catalogue.');
-    seen.add(identity);
-    if(entry.route!==`/embed/${entry.id}/v${entry.version}/`)fail('Invalid versioned embed route.');
-    if(typeof entry.modelDigest!=='string' || !/^[a-f0-9]{64}$/.test(entry.modelDigest))fail('Invalid frozen model digest.');
-    if(entry.definition!==`embed/releases/${entry.modelDigest}/embed/definitions/${entry.id}.js`)fail('Invalid frozen definition path.');
+    if(seen.has(entry.id))fail('Duplicate tool in catalogue.');
+    seen.add(entry.id);
+    if(entry.route!==`/embed/${entry.id}/`)fail('Invalid embed route.');
+    const {route,...tool}=entry;
     const actions=Object.fromEntries(Object.values(entry.controls??{}).filter(c=>c.type==='action').map(c=>[c.action,state=>state]));
     const views=Object.fromEntries(Object.entries(entry.views??{}).map(([id,view])=>[id,{...view,render:()=>{}}]));
-    definitionMetadata({...entry,views,actions});
+    definitionMetadata({...tool,views,actions});
     const selection=selectView(entry);
     validateControls(entry,entry.initialState,selection.controls);
-    if(entry.fonts!==undefined){
-      if(!Array.isArray(entry.fonts)||entry.fonts.length>16)fail('Invalid font metadata.');
-      for(const font of entry.fonts){
-        if(!font || typeof font.family!=='string' || typeof font.weight!=='string' || typeof font.unicodeRange!=='string' || typeof font.file!=='string' || !font.file.startsWith(`embed/releases/${entry.modelDigest}/`) || font.file.includes('..') || !font.file.endsWith('.woff2'))fail('Invalid frozen font path.');
-      }
-    }
   }
   return catalogue;
 }

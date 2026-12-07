@@ -2,10 +2,11 @@
 
 [Writing guide](AUTHORING.md) · [Publishing](PUBLISHING.md) · [Tools contract](https://github.com/MatthewGarner/tools/blob/main/embed/README.md)
 
-Any released tool/view in the [local catalogue](src/lib/tool-contract/catalogue.json)
-can appear in an article without website code changes. Each example names an exact
-version, starting state, view and controls. The catalogue records the available
-views, input schema, `initialState` and each view's `defaultControls`.
+Any tool/view in the [local catalogue](src/lib/tool-contract/catalogue.json)
+can appear in an article without website code changes. Each example names a tool,
+view, starting state and controls. The embedded tool always runs the current tool;
+tools have no versions. The catalogue records the available views, input schema,
+`initialState` and each view's `defaultControls`.
 
 Articles live in this repository's `content/`. The separate **Matt** Obsidian vault
 holds planning notes and does not publish automatically. Use Node 26 and keep
@@ -19,25 +20,24 @@ From an up-to-date Tools checkout, install its browser dependencies once:
 npm ci --prefix dev/pw
 ```
 
-Create an example using a released tool's default state and view:
+Create an example using a tool's default state and view:
 
 ```sh
 node dev/create-tool-example.mjs rank priorities-under-pressure-v1 \
-  --content /Users/matthew/repos/website/content \
-  --version 1 --view ranking --controls value,wobble
+  --content /path/to/website/content \
+  --view ranking --controls value,wobble
 ```
 
 Replace the path with the website checkout you are editing. This writes both
 `content/tool-examples/priorities-under-pressure-v1.json` and
 `content/assets/tool-examples/priorities-under-pressure-v1.png`. It validates the
-state with the frozen tool definition and renders the actual demonstration to
+state with the current tool definition and renders the actual demonstration to
 produce the illustration. Read the generated summary and alternative text; edit
 them to explain the result and its role in the article.
 
-Omit `--view` and `--controls` to use the selected release's defaults. Use
+Omit `--view` and `--controls` to use the view's defaults. Use
 `--controls none` for a live view with fixed inputs. A controls list must be a subset
-of that view's allowed controls. Omitting `--version` selects the latest released
-version, but the resulting manifest always records an explicit version.
+of that view's allowed controls. The command takes no `--version`.
 
 To use your own scenario, copy the selected tool's `initialState` from the catalogue
 into a JSON file, edit it according to `stateSchema`, then supply
@@ -48,7 +48,8 @@ translate it into another tool's input format. The command also accepts
 
 The command refuses to overwrite an existing manifest or picture. Give changed
 inputs a new example ID and update the article's reference. This protects other
-articles using an existing example, including ones already published. If the
+articles using an existing example, including ones already published. To capture
+an existing example's image and summary again, add `--replace`. If the
 command rejects the scenario, fix it before authoring the article; website schema
 checks cannot interpret every tool's domain language.
 
@@ -101,8 +102,9 @@ The generated JSON contains these required fields:
 
 | Field | Purpose |
 | --- | --- |
-| `tool`, `version`, `view` | Exact released tool and named view from the catalogue. |
-| `state` | Complete native JSON starting state, validated against that release. |
+| `interface` | Always `1`: the version of the embed interface. A manifest with `version` is refused. |
+| `tool`, `view` | Tool and named view from the catalogue. |
+| `state` | Complete native JSON starting state, validated against the current tool. |
 | `controls` | Explicit list of allowed controls to expose; `[]` fixes all inputs. |
 | `title` | The frame's accessible name. |
 | `summary` | Default caption; explain the model's useful conclusion and limitations. |
@@ -114,12 +116,18 @@ subfolder. Remote fallback images are not supported. Manifest JSON is read at bu
 time and is not published as an attachment. Images outside private folders are
 public attachments, including images referenced only by drafts.
 
-Keep published manifests, image paths and tool versions stable. A new example ID
-represents a new scenario. A new tool version represents a changed model or view
-contract. Old release routes remain available. **Open full tool** opens the current
-full application with matching inputs; the embedded model is version-pinned.
+Keep published manifests and image paths stable. A new example ID represents a new
+scenario. The embedded tool and **Open full tool** both run the current tool with
+the example's inputs, so a published figure can change if the tool changes. To stop
+that, run this in Tools when the article is published:
 
-Existing **Flow v1 / waiting-time** manifests using `params` and `seed: 61709` remain
+```sh
+node dev/embed-catalogue.mjs accept rank/priorities-under-pressure-v1 --article when-priorities-are-fragile
+```
+
+After that, Tools tests fail if that example's figure changes.
+
+Existing **Flow v1 / waiting-time** manifests (the only ones that carry `version`) using `params` and `seed: 61709` remain
 supported unchanged through the Tools-owned compatibility module. Their legacy
 illustration command remains available:
 
@@ -129,7 +137,7 @@ node dev/generate-embed-poster.mjs \
   --output /absolute/website/content/images/demonstrations/flow-queues-v1.svg
 ```
 
-Use the new example command for new tools and current Flow versions. Do not rename
+Use the new example command for new tools and for current Flow. Do not rename
 legacy `params` to `state`; they are different released contracts.
 
 ## Preview and validate
@@ -164,7 +172,7 @@ npm run build:release
 ```
 
 The first command checks all manifests and tool blocks, including drafts. It checks
-catalogue identity, schemas, control bounds and attachments. The release build
+tool identity, schemas, control bounds and attachments. The release build
 checks published content. Domain parsing and actual rendering were checked by the
 Tools example command; regenerate a new example after changing state, rather than
 relying on the website check alone.
@@ -178,15 +186,15 @@ state. Embedded controls must remain useful in the article's narrower layout.
 
 Follow [Publishing](PUBLISHING.md). Set the article's `draft: false`, remove
 `publish: false` if present, and commit its Markdown, manifest and image together.
-A `v5` merge publishes the website. For a version already in the website catalogue,
+A `v5` merge publishes the website. For a tool already in the website catalogue,
 ordinary article work changes content only.
 
-When Tools releases a new tool or version, deploy Tools **first**, then refresh the
-website's portable catalogue from that released checkout:
+When Tools releases a new tool or changes the interface, deploy Tools **first**,
+then refresh the website's portable catalogue from that released checkout:
 
 ```sh
-npm run sync:tool-contract -- /absolute/tools/embed/portable
-npm run sync:tool-contract -- /absolute/tools/embed/portable --check
+npm run sync:tool-contract -- /path/to/tools/embed/portable
+npm run sync:tool-contract -- /path/to/tools/embed/portable --check
 ```
 
 Commit the generated `site/src/lib/tool-contract/` files with the article. Sync
@@ -196,16 +204,16 @@ snapshot and never fetch a catalogue or import tool engines. New tools need no
 per-tool website changes.
 
 After deployment, open the article on its canonical live domain and exercise the
-demo and full-tool handoff. Check the published image too. Preserve older embed
-routes during releases and rollbacks; the picture is a fallback, not a substitute
-for restoring a broken release.
+demo and full-tool handoff. Check the published image too. The picture is a fallback, not a
+substitute for restoring a broken Tools release.
 
 ## Troubleshooting and agent guidance
 
 | Symptom | Check |
 | --- | --- |
-| Unsupported tool/version/view | Sync the released portable catalogue; inspect that version's exact view names. |
-| Invalid state or control | Use the selected release's schema and view controls, then rerun the Tools example command. |
+| Unsupported tool or view | Sync the released portable catalogue; inspect the tool's exact view names. |
+| Manifest has `version` or lacks `interface` | Re-create the example with the Tools example command; standard manifests carry `"interface": 1` and no `version`. |
+| Invalid state or control | Use the current tool's schema and view controls, then rerun the Tools example command. |
 | Missing example or attachment | Match the block name and manifest image path exactly, including case. |
 | JSON changes do not appear | Restart the website dev server. |
 | Interaction fails | Check both servers, ports, the local override and the allowed parent origin; inspect CSP/network errors. |
@@ -213,7 +221,7 @@ for restoring a broken release.
 | Picture differs from the start | Generate a new example and picture together, then update the article reference. |
 
 Read applicable `AGENTS.md` files before code changes. Tools owns schemas, codecs,
-model validation, released renderers, example generation and framing. The website
+model validation, renderers, example generation and framing. The website
 owns Markdown, local attachments, safe HTML, loading/failure UI, theme/size messages
 and print fallback. Never duplicate a tool's maths or add tool-specific branches to
 `site/src/lib/tool-embeds.ts`; extend the Tools definition and sync its export.

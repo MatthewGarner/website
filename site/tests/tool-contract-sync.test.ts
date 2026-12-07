@@ -34,7 +34,7 @@ test('invalid catalogue metadata and symlinks cannot replace a working portable 
     await syncToolContract(source, target);
     const before = fs.readFileSync(path.join(target, 'catalogue.json'), 'utf8');
     const catalogue = JSON.parse(before);
-    catalogue.schemaVersion = 99;
+    catalogue.interface = 99;
     fs.writeFileSync(path.join(source, 'catalogue.json'), JSON.stringify(catalogue));
     await assert.rejects(syncToolContract(source, target), /catalogue/);
     assert.equal(fs.readFileSync(path.join(target, 'catalogue.json'), 'utf8'), before);
