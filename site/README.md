@@ -7,9 +7,9 @@ The Astro app lives in `site/` and reads the original Markdown from `content/`. 
 Article tool blocks use `src/lib/tool-embeds.ts` for validated example manifests
 and Markdown rendering, and `src/scripts/tool-embeds.ts` for opt-in frames, theme
 messages and resizing. [Authoring examples](TOOL-ARTICLES.md) stay
-with the content. The Tools repo owns versioned `/embed/` routes and frozen
+with the content. The Tools repo owns the live `/embed/<tool>/` routes and
 calculations. Sync its released portable contract with `npm run sync:tool-contract
--- /absolute/tools/embed/portable`; new tools need no per-tool website changes. The website
+-- /path/to/tools/embed/portable`; new tools need no per-tool website changes. The website
 build needs no checkout of Tools and never fetches tool code while building.
 With both local servers running as described in the authoring guide, run
 `node site/scripts/check-tool-embed.mjs` from the repository root to exercise the
