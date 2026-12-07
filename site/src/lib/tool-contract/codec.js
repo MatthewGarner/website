@@ -15,18 +15,20 @@ function decode64(value){
   const binary = atob(value.replace(/-/g, '+').replace(/_/g, '/'));
   return decoder.decode(Uint8Array.from(binary, character => character.charCodeAt(0)));
 }
-function envelope(value){
+/* The reader accepts the legacy integer `version` that earlier links carried and ignores it. */
+function envelope(value, {legacy = false} = {}){
   if(!value || typeof value !== 'object' || Array.isArray(value) ||
-    Object.keys(value).some(key => !['tool', 'version', 'state'].includes(key)) ||
+    Object.keys(value).some(key => !['tool', 'state'].concat(legacy ? ['version'] : []).includes(key)) ||
     typeof value.tool !== 'string' || !/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(value.tool) ||
-    !Number.isSafeInteger(value.version) || value.version < 1 || !Object.hasOwn(value, 'state'))
+    (legacy && Object.hasOwn(value, 'version') && !(Number.isSafeInteger(value.version) && value.version >= 1)) ||
+    !Object.hasOwn(value, 'state'))
     throw new Error('Invalid article state envelope.');
 }
 export function encodeArticleFragment(value){
   envelope(value);
   return ARTICLE_PREFIX + base64(assertJSON(value), true);
 }
-export function decodeArticleFragment(hash, {tool, version = 1, maxBytes = STATE_LIMITS.maxBytes} = {}){
+export function decodeArticleFragment(hash, {tool, maxBytes = STATE_LIMITS.maxBytes} = {}){
   if(typeof tool !== 'string' || !tool) throw new Error('The receiving tool must identify itself.');
   const fragment = String(hash).replace(/^#/, '');
   if(!fragment.startsWith(ARTICLE_PREFIX)) throw new Error('This is not an article example link.');
@@ -36,8 +38,8 @@ export function decodeArticleFragment(hash, {tool, version = 1, maxBytes = STATE
   try { value = JSON.parse(decode64(encoded)); }
   catch { throw new Error('The article example could not be read.'); }
   assertJSON(value, {maxBytes});
-  envelope(value);
-  if(value.tool !== tool || value.version !== version) throw new Error('The article example targets a different tool or unsupported version.');
+  envelope(value, {legacy:true});
+  if(value.tool !== tool) throw new Error('The article example targets a different tool.');
   return value.state;
 }
 export function fullToolURL(definition, state){
@@ -47,7 +49,7 @@ export function fullToolURL(definition, state){
   const encoding = definition.fullTool.encoding;
   let fragment;
   if(encoding === 'json-base64') fragment = base64(assertJSON(state));
-  else if(encoding === 'article-json-base64url') fragment = encodeArticleFragment({tool:definition.id, version:definition.version, state});
+  else if(encoding === 'article-json-base64url') fragment = encodeArticleFragment({tool:definition.id, state});
   else throw new Error('Unsupported full-tool state encoding.');
   const url = target.href + '#' + fragment;
   if(url.length > (definition.fullTool.maxLength ?? 200000)) throw new Error('The example is too large for its full-tool link.');
