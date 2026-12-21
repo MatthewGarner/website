@@ -38,6 +38,9 @@ test('every response carries the security headers, allowing only this build\'s i
   const csp: string = first.headers['Content-Security-Policy'];
   assert.match(csp, /frame-src https:\/\/tools\.matthewgarner\.me(;|$)/);
   assert.match(csp, /frame-ancestors 'none'/);
+  assert.match(csp, /require-trusted-types-for 'script'/);
+  assert.match(csp, /worker-src 'none'/);
+  assert.equal(first.headers['Cross-Origin-Opener-Policy'], 'same-origin');
   const scriptSrc = csp.split('; ').find((part) => part.startsWith('script-src '))!;
   assert.doesNotMatch(scriptSrc, /unsafe-inline|unsafe-eval/);
   const allowed = new Set(scriptSrc.match(/'sha256-[^']+'/g));
@@ -48,4 +51,13 @@ test('every response carries the security headers, allowing only this build\'s i
       assert.ok(allowed.has(`'sha256-${createHash('sha256').update(body).digest('base64')}'`), `${page} has an inline script the policy blocks`);
     }
   }
+});
+
+test('crawlers and security researchers find their files', () => {
+  const robots = fs.readFileSync('dist/robots.txt', 'utf8');
+  assert.match(robots, /^Sitemap: https:\/\/www\.matthewgarner\.me\/sitemap\.xml$/m);
+  const security = fs.readFileSync('dist/.well-known/security.txt', 'utf8');
+  assert.match(security, /^Contact: https:\/\//m);
+  const expires = new Date(security.match(/^Expires: (.+)$/m)![1]);
+  assert.ok(expires.getTime() > Date.now() && expires.getTime() <= Date.now() + 366 * 86_400_000);
 });
