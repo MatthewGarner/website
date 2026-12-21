@@ -299,6 +299,21 @@ h1, h2, h3, .article-title { color: var(--heading); font-family: var(--display);
   .book-author { font-size: 16px; }
   .book-note { font-size: 18px; margin-top: 10px; }
 }
+/* Lists settle into place as they scroll into view. Scroll position drives these, so
+   nothing waits on a timer and entries already on screen are simply there. Browsers
+   without scroll timelines show the lists as they are. */
+@supports (animation-timeline: view()) {
+  @media screen and (prefers-reduced-motion: no-preference) {
+    .archive-list li, .book-entry { animation: list-settle linear both; }
+    .book-jacket { animation: jacket-settle linear both; }
+    /* Separate selectors stop the minifier folding the timeline into the shorthand,
+       which browsers then reject. The shorthand resets these, so they come after it. */
+    .archive-list > li, .book-grid > .book-entry { animation-timeline: view(); animation-range: entry 0% entry 70%; }
+    .book-entry > .book-jacket { animation-timeline: view(); animation-range: entry 5% entry 80%; }
+  }
+}
+@keyframes list-settle { from { opacity: 0; transform: translateY(28px); } }
+@keyframes jacket-settle { from { transform: translateY(14px) rotate(-2.5deg); } }
 @media print {
   @page { margin: 18mm 16mm; background: white; }
   /* Override the inline screen theme too; otherwise Chromium prints dark page margins. */

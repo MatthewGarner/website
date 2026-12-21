@@ -35,7 +35,7 @@ const personalPage = isPersonalPage(note.id);
     <Footnotes />
     <QuotePassage title={note.data.title} path={noteHref(note.id)} localDraft={isLocalDraft(note)} />
     <ReadingDetails>
-      {next && next.id !== note.id && <nav class="next-essay" aria-label="More writing"><span class="eyebrow">Keep reading</span><a href={noteHref(next.id)}>{next.data.title}</a></nav>}
+      {next && next.id !== note.id && <nav class="next-essay" aria-label="More writing"><span class="eyebrow">Keep reading</span><a href={noteHref(next.id)} data-reading-title={noteHref(next.id)} data-reading-link>{next.data.title}</a></nav>}
     </ReadingDetails>
   </article>
   </>}
