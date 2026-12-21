@@ -14,7 +14,7 @@ const drafts = await localDrafts();
   <ul class="archive-list">
     {notes.map((note) => <li>
       <div class="archive-meta">{note.data.date && <time class="date" datetime={note.data.date.toISOString()}>{shortDate(note.data.date)}</time>}<span class="writing-type">{writingType(note)}</span><span>{readingMinutes(note)} min read</span></div>
-      <div><h2><a href={noteHref(note.id)}>{note.data.title}</a></h2><p>{description(note)}</p></div>
+      <div><h2><a href={noteHref(note.id)} data-reading-title={noteHref(note.id)} data-reading-link>{note.data.title}</a></h2><p>{description(note)}</p></div>
     </li>)}
   </ul>
 </BaseLayout>

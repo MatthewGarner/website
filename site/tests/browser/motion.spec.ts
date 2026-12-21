@@ -131,3 +131,66 @@ test('a browser rejecting snapshot animation still switches themes without an er
   await expect(page.locator('[data-theme-reveal]')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
+
+async function captureRevealedNames(page: Page) {
+  await page.addInitScript(() => {
+    addEventListener('pagereveal', (event: any) => {
+      event.viewTransition?.ready.then(() => {
+        document.documentElement.dataset.capturedTitle = document.querySelector<HTMLElement>('h1[data-reading-title]')?.style.viewTransitionName ?? '';
+      }, () => {});
+    });
+  });
+}
+
+test('titles travel from the Writing archive and along Keep reading, then clean up', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await captureRevealedNames(page);
+  await page.goto('/writing');
+  await page.getByRole('link', { name: 'Drifting', exact: true }).click();
+  await expect(page).toHaveURL(/\/drifting$/);
+  const supportsTransition = await page.evaluate(() => 'onpagereveal' in window && 'navigation' in window);
+  if (supportsTransition) await expect(page.locator('html')).toHaveAttribute('data-captured-title', 'reading-title');
+  await expect(page.locator('h1')).toHaveCSS('view-transition-name', 'none');
+  await page.evaluate(() => delete document.documentElement.dataset.capturedTitle);
+  const next = page.getByRole('navigation', { name: 'More writing' }).getByRole('link');
+  const nextTitle = (await next.textContent())!.trim();
+  await next.click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(nextTitle);
+  if (supportsTransition) await expect(page.locator('html')).toHaveAttribute('data-captured-title', 'reading-title');
+  await expect(page.locator('[data-reading-transition]')).toHaveCount(0);
+  await expect(page.locator('[style*="view-transition-name"]')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test('an unrelated page does not borrow the article title transition', async ({ page }) => {
+  await captureRevealedNames(page);
+  await page.goto('/drifting');
+  await page.getByRole('link', { name: 'About', exact: true }).click();
+  await expect(page).toHaveURL(/\/about$/);
+  await expect(page.locator('[style*="view-transition-name"]')).toHaveCount(0);
+  await page.getByRole('link', { name: 'Writing', exact: true }).click();
+  await expect(page.locator('html')).not.toHaveAttribute('data-captured-title', 'reading-title');
+});
+
+test('pages declare same-site prerendering that leaves files and feeds alone', async ({ page }) => {
+  await page.goto('/');
+  const rules = JSON.parse(await page.locator('script[type="speculationrules"]').textContent() ?? '{}');
+  const where = JSON.stringify(rules.prerender[0].where);
+  expect(rules.prerender[0].eagerness).toBe('moderate');
+  expect(where).toContain('"href_matches":"/*"');
+  expect(where).toContain('"not":{"href_matches":"/*.*"}');
+});
+
+test('archive entries settle in as they scroll into view and rest fully visible', async ({ page, browserName }) => {
+  await page.setViewportSize({ width: 1200, height: 520 });
+  await page.goto('/writing');
+  const entries = page.locator('.archive-list li');
+  const timeline = await entries.first().evaluate(el => getComputedStyle(el).animationTimeline);
+  test.skip(!timeline || timeline === 'auto', `${browserName} has no scroll-driven animations`);
+  await expect.poll(() => entries.first().evaluate(el => Number(getComputedStyle(el).opacity))).toBe(1);
+  await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+  await expect.poll(() => entries.last().evaluate(el => Number(getComputedStyle(el).opacity))).toBe(1);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  expect(await entries.last().evaluate(el => getComputedStyle(el).animationName)).toBe('none');
+});

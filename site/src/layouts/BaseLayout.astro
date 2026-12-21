@@ -17,6 +17,16 @@ const imageAlt = socialImage ? pageTitle : 'Matthew Garner — writing and small
 const canonical = new URL(Astro.url.pathname.replace(/\/+$/, '') || '/', Astro.site);
 const current = Astro.url.pathname;
 const availablePages = new Set((await listedPersonalPages()).map((note) => note.id));
+// Prepare a page when the reader hovers or presses on a link to it, so the next page
+// (and its title transition) is ready the moment they commit. Files and feeds are left alone.
+const speculationRules = JSON.stringify({ prerender: [{
+  where: { and: [
+    { href_matches: '/*' },
+    { not: { href_matches: '/*.*' } },
+    { not: { selector_matches: '[target], [download], [rel~=nofollow]' } },
+  ] },
+  eagerness: 'moderate',
+}] });
 ---
 <!doctype html>
 <html lang="en-GB">
@@ -24,8 +34,21 @@ const availablePages = new Set((await listedPersonalPages()).map((note) => note.
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     {current === '/' && <HomeArrival />}
-    {(article || current === '/') && <ReadingTransition />}
+    {(article || current === '/' || /^\/writing\/?$/.test(current)) && <ReadingTransition />}
     <script is:inline src={themeInitUrl}></script>
+    {!localDraft && <script is:inline type="speculationrules" set:html={speculationRules} />}
+    {!localDraft && <script is:inline>
+      // A page prepared ahead may have been rendered before the reader changed appearance.
+      // On arrival, adopt the current choice without replaying the theme animation.
+      if (document.prerendering) document.addEventListener('prerenderingchange', () => {
+        let saved = null;
+        try { saved = localStorage.getItem('mg:appearance'); } catch {}
+        const theme = saved === 'light' || saved === 'dark' ? saved : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = theme;
+        document.documentElement.style.colorScheme = theme;
+        dispatchEvent(new StorageEvent('storage', { key: 'mg:appearance', newValue: saved }));
+      }, { once: true });
+    </script>}
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     {localDraft && <meta name="robots" content="noindex, nofollow" />}

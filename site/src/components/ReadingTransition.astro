@@ -17,23 +17,29 @@
       if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       const link = event.target.closest?.('a[data-reading-link]');
       if (!link || link.target || link.hasAttribute('download')) return;
+      if (link.hasAttribute('data-reading-title')) { clickedTitle = link; return; }
       const title = link.closest('.preview-copy')?.querySelector('[data-reading-title]');
       clickedTitle = title && visible(title) ? title : link.closest('.writing-row')?.querySelector('[data-reading-title]');
     });
+    // Lists of writing: the homepage and the Writing archive. Articles carry their own
+    // title, and their "Keep reading" link names the next one.
+    const listing = (url) => url.pathname === '/' || url.pathname.replace(/\/$/, '') === '/writing';
+    const titleFor = (path) => [...document.querySelectorAll('[data-reading-title]')].filter((title) => title.dataset.readingTitle === path && visible(title));
     function prepare(transition, from, to, outgoing) {
       if (!transition) return;
       // Ordinary navigation may intentionally skip a snapshot; ready then rejects.
       void transition.ready.catch(() => {});
-      if (motion.matches || !from || !to || (from.pathname !== '/' && to.pathname !== '/')) {
-        transition.skipTransition();
-        return;
-      }
-      const path = location.pathname === '/' ? (outgoing ? to.pathname : from.pathname) : location.pathname;
-      const candidates = [...document.querySelectorAll('[data-reading-title]')].filter((title) => title.dataset.readingTitle === path && visible(title));
+      if (motion.matches || !from || !to) { transition.skipTransition(); return; }
+      // Prefer a link to the destination (a list entry or Keep reading); otherwise this
+      // page's own article title travels back to the list it came from.
+      const ahead = titleFor(outgoing ? to.pathname : location.pathname);
+      const candidates = ahead.length ? ahead : titleFor(outgoing ? location.pathname : from.pathname);
       const title = outgoing && candidates.includes(clickedTitle) ? clickedTitle : candidates[0];
-      if (!title) { transition.skipTransition(); return; }
+      // The outgoing page decides: only journeys between a list and an article, or along
+      // Keep reading, travel. Skipping here cancels the incoming page's transition too.
+      if (!title || (outgoing && !listing(from) && !listing(to) && !ahead.length)) { transition.skipTransition(); return; }
       const sheet = location.pathname === '/'
-        ? title.closest('.preview-copy') || [...document.querySelectorAll('.preview-copy')].find((panel) => panel.querySelector('[data-reading-title]')?.dataset.readingTitle === path && visible(panel))
+        ? title.closest('.preview-copy') || [...document.querySelectorAll('.preview-copy')].find((panel) => panel.querySelector('[data-reading-title]')?.dataset.readingTitle === title.dataset.readingTitle && visible(panel))
         : document.querySelector('.essay');
       title.style.viewTransitionName = 'reading-title';
       if (sheet) sheet.style.viewTransitionName = 'reading-sheet';
