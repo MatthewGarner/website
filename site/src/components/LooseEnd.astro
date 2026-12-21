@@ -33,7 +33,11 @@
   tug.addEventListener('click', () => {
     opened = !opened;
     tug.setAttribute('aria-expanded', String(opened));
-    tug.innerHTML = opened ? 'Wind it back up<span aria-hidden="true"> ↶</span>' : 'Give it a tug<span aria-hidden="true"> ↓</span>';
+    // Built from nodes, not markup: the site's policy refuses HTML strings (Trusted Types).
+    const arrow = document.createElement('span');
+    arrow.setAttribute('aria-hidden', 'true');
+    arrow.textContent = opened ? ' ↶' : ' ↓';
+    tug.replaceChildren(opened ? 'Wind it back up' : 'Give it a tug', arrow);
     home.hidden = !opened;
     status.textContent = opened ? 'There you are. A way home.' : '';
     cancelAnimationFrame(frame);

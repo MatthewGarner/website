@@ -23,6 +23,8 @@ const availablePages = new Set((await listedPersonalPages()).map((note) => note.
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#faf8f2" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#24212c" media="(prefers-color-scheme: dark)" />
     {current === '/' && <HomeArrival />}
     {(article || current === '/') && <ReadingTransition />}
     <script is:inline src={themeInitUrl}></script>
