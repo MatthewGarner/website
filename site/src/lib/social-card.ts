@@ -1,9 +1,11 @@
+import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { openSync, type Font, type GlyphRun } from 'fontkit';
+import { create, type Font, type GlyphRun } from 'fontkit';
 import sharp from 'sharp';
 
 const require = createRequire(import.meta.url);
-const loadFont = (name: string) => openSync(require.resolve(name)) as Font;
+// create() is typed for every export condition; openSync() is typed only for Node's.
+const loadFont = (name: string) => create(readFileSync(require.resolve(name))) as Font;
 // Use the WOFF2 files' default weight (400). Fontkit's getVariation() currently
 // loses WOFF2 tables; outlining the default instance also avoids host fonts.
 const titleFonts = ['latin', 'latin-ext', 'vietnamese', 'cyrillic', 'cyrillic-ext'].map((subset) =>
