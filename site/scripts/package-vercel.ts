@@ -1,8 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { createHash } from 'node:crypto';
 import { noteSources, noteHref, safeSlug } from '../src/lib/publishing';
-import { TOOLS_ORIGIN } from '../src/lib/tool-embeds';
+import { securityHeaders } from '../src/lib/security-headers';
 
 const site = path.resolve(import.meta.dirname, '..');
 const dist = path.join(site, 'dist');
@@ -26,35 +25,8 @@ const walk = (directory: string): string[] => fs.readdirSync(directory, { withFi
   return entry.isDirectory() ? walk(file) : [path.relative(dist, file).split(path.sep).join('/')];
 });
 
-// Pages carry small inline scripts. Hash exactly those rendered in this build so the
-// policy allows them and nothing else; it is regenerated with every package.
-const inlineScripts = new Set<string>();
-for (const file of walk(dist).filter((file) => file.endsWith('.html'))) {
-  for (const [, body] of fs.readFileSync(path.join(dist, file), 'utf8').matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)) {
-    inlineScripts.add(`'sha256-${createHash('sha256').update(body).digest('base64')}'`);
-  }
-}
-const contentSecurityPolicy = [
-  "default-src 'self'",
-  `script-src 'self' ${[...inlineScripts].sort().join(' ')}`.trim(),
-  "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob:",
-  "font-src 'self'",
-  "connect-src 'self'",
-  `frame-src ${TOOLS_ORIGIN}`,
-  "object-src 'none'",
-  "base-uri 'none'",
-  "form-action 'self'",
-  "frame-ancestors 'none'",
-].join('; ');
-
 const routes: Route[] = [
-  { src: '^/.*$', headers: {
-    'Content-Security-Policy': contentSecurityPolicy,
-    'X-Content-Type-Options': 'nosniff',
-    'Referrer-Policy': 'strict-origin-when-cross-origin',
-    'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
-  }, continue: true },
+  { src: '^/.*$', headers: securityHeaders(dist), continue: true },
   { src: '^/_astro/.*$', headers: { 'Cache-Control': 'public, max-age=31536000, immutable' }, continue: true },
 ];
 const aliases = new Set<string>();

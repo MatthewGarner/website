@@ -49,7 +49,7 @@ const contentAssets: AstroIntegration = {
 };
 
 const redirects: Record<string, string> = {};
-const reserved = new Set(['index', 'writing', 'about', 'now', 'bookshelf', '404', 'index.xml', 'sitemap.xml']);
+const reserved = new Set(['index', 'writing', 'about', 'now', 'bookshelf', '404', 'index.xml', 'sitemap.xml', 'robots.txt']);
 const notes = noteSources();
 const slugs = new Set<string>();
 for (const note of notes) {

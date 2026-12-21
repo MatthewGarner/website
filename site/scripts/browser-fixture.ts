@@ -4,6 +4,7 @@ import path from 'node:path';
 import http from 'node:http';
 import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
+import { securityHeaders } from '../src/lib/security-headers';
 
 // Build a real article with rich content in a disposable copy, never the publishing folder.
 const source = path.resolve(import.meta.dirname, '..');
@@ -28,6 +29,8 @@ const require = createRequire(import.meta.url);
 const astro = path.resolve(path.dirname(require.resolve('astro/package.json')), require('astro/package.json').bin.astro);
 execFileSync(process.execPath, [astro, 'build'], { cwd: project, env: { ...process.env, ASTRO_TELEMETRY_DISABLED: '1' }, stdio: 'inherit' });
 const dist = path.join(project, 'dist');
+// Serve the production headers so every browser test runs under the real policy.
+const headers = securityHeaders(dist);
 const port = Number(process.env.BROWSER_TEST_PORT ?? 4335);
 const types: Record<string, string> = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.xml': 'application/xml' };
 http.createServer((request, response) => {
@@ -38,5 +41,6 @@ http.createServer((request, response) => {
   if (fs.existsSync(file) && fs.statSync(file).isDirectory()) file = path.join(file, 'index.html');
   if (!fs.existsSync(file)) { response.writeHead(404).end(); return; }
   response.setHeader('Content-Type', types[path.extname(file)] ?? 'application/octet-stream');
+  for (const [name, value] of Object.entries(headers)) response.setHeader(name, value);
   fs.createReadStream(file).pipe(response);
 }).listen(port, '127.0.0.1', () => console.log(`Browser fixture ready at http://127.0.0.1:${port}`));
