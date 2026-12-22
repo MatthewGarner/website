@@ -153,7 +153,7 @@ function perches(): Perch[] {
 function visitRobin(seconds: number) {
   if (!robin) {
     // Let the headline settle into place first, then arrive.
-    if (moving() && ((arrival -= seconds) > 0 || root.hasAttribute('data-home-arrival'))) return;
+    if (moving() && (arrival -= seconds) > 0) return;
     const places = perches(), first = places.filter(({ kind }) => kind === 'letter')[2] ?? places[0];
     robin = new Robin();
     if (moving()) robin.enter(stage.width + 60, stage.height * .2, first);
@@ -364,7 +364,7 @@ function drawWeather() {
   }
 }
 
-function draw(seconds: number, now: number) {
+function draw(seconds: number, now: number, gap = 16) {
   t += seconds;
   if (live && !grabbed) {
     const present = minutesOf(new Date());
@@ -386,7 +386,8 @@ function draw(seconds: number, now: number) {
     root.style.setProperty('--intro-ink', hour.inks[1]);
     painted = key;
   }
-  if (jobs.length) work(stage.phone ? 5 : 7);
+  // When frames are already slow, small slices would take an age to add up.
+  if (jobs.length) work(clamp(gap * .3, stage.phone ? 5 : 7, 40));
   else relight(now);
   // Land fades in when it is first ready; a still picture simply has it.
   const shown = moving() ? clamp((t - landedAt) / .8) : 1, wind = weather === 'Rain' ? 2.6 : 1;
@@ -399,34 +400,57 @@ function draw(seconds: number, now: number) {
   const hovering = layers.orb && Math.hypot(pointer.x - layers.orb.x, pointer.y - layers.orb.y) < layers.orb.radius * 1.8;
   const cursor = grabbed ? 'grabbing' : hovering ? 'grab' : '';
   if (root.style.cursor !== cursor) root.style.cursor = cursor;
+  canvas.toggleAttribute('data-drawn', true);
   scene.dataset.ready = view && shown === 1 && !jobs.length && key === painted ? 'settled' : 'drawing';
 }
 
 // ---- keeping time
 
+const arriving = () => root.hasAttribute('data-home-arrival');
 const moving = () => !paused && !calm.matches;
 const unfinished = () => jobs.length > 0 || !!land && moment() !== shown;
 const busy = () => !!grabbed || returning > 0 || jobs.length > 0 || !!meteor || !!robin?.flying || flock.some(({ hop }) => hop > 0);
 /* Full rate while something is happening, half rate while the valley only breathes.
    A device that cannot keep up is given fewer pixels rather than fewer frames. */
-let slow = 0, steady = 0, busyAt = 0, retried = false;
+let span = 0, frames = 0, easySeconds = 0, busyAt = 0, retried = false;
+function pace(gap: number, quiet: boolean) {
+  // A long gap is a sleeping tab, not a slow one. Building the valley is expected to cost a little.
+  if (gap > 2000) { span = frames = 0; return; }
+  span += gap;
+  frames++;
+  if (span < 1000 || frames < 3) return;
+  const average = span / frames, floor = average > 90 ? 1 : 1.25;
+  span = frames = 0;
+  if (average > (jobs.length ? 100 : 45) && stage.ratio > floor) {
+    easySeconds = 0;
+    resample(Math.max(floor, stage.ratio * clamp(Math.sqrt(40 / average), .6, .85)));
+  } else if (quiet && average < 38 && ratioCap < 2 && !retried && ++easySeconds > 8) {
+    retried = true;
+    resample(2);
+  }
+}
 function tick(now: number) {
   frame = 0;
   const gap = now - previous;
+  if (arriving()) {
+    // The headline typesets first. Build quietly behind it, so the entrance never stutters.
+    if (jobs.length) work(4);
+    previous = now;
+    run();
+    return;
+  }
   if (busy()) busyAt = now;
   const quiet = now - busyAt > 1200;
   if (gap < (quiet ? 31 : 15)) { run(); return; }
   previous = now;
-  const start = performance.now();
-  draw(moving() ? Math.min(.05, gap / 1000) : 0, now);
-  if (gap < 400 && moving()) {
-    if (gap > (quiet ? 48 : 30) || performance.now() - start > 14) slow++; else steady++;
-    if (slow + steady >= 90) {
-      if (slow > 50 && stage.ratio > 1.25) resample(Math.max(1.25, stage.ratio - .4));
-      else if (quiet && slow < 4 && ratioCap < 2 && !retried) { retried = true; resample(2); }
-      slow = steady = 0;
-    }
+  if (!moving() && !grabbed && painted === moment() && jobs.length) {
+    // A still scene has nothing new to show until the next piece of land is ready.
+    const before = view;
+    work(24);
+    if (jobs.length && view === before) { run(); return; }
   }
+  draw(moving() ? Math.min(.1, gap / 1000) : 0, now, gap);
+  if (moving()) pace(gap, quiet);
   run();
 }
 function resample(cap: number) {
@@ -436,7 +460,7 @@ function resample(cap: number) {
   painted = '';
 }
 function run() {
-  if (!frame && stage && visible && !document.hidden && (moving() || unfinished() || !!grabbed)) frame = requestAnimationFrame(tick);
+  if (!frame && stage && visible && !document.hidden && (moving() || arriving() || unfinished() || !!grabbed)) frame = requestAnimationFrame(tick);
 }
 /** Something changed. A still scene draws once more; a moving one is already on its way. */
 function refresh() {
@@ -534,18 +558,31 @@ new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; run(); }
 // A still scene keeps up with the clock too, once a minute.
 setInterval(() => { if (!moving() && live && visible && !document.hidden) refresh(); }, 60_000);
 
+/** Printed-paper grain: one small tile, drawn once and repeated by the stylesheet. */
+function grain() {
+  const { canvas: tile, g: pen } = sheet(180, 180), noise = pen.createImageData(180, 180);
+  for (let i = 0; i < noise.data.length; i += 4) {
+    noise.data.fill(Math.random() < .5 ? 0 : 255, i, i + 3);
+    noise.data[i + 3] = Math.random() * 13;
+  }
+  pen.putImageData(noise, 0, 0);
+  find('.lakeside-grain').style.backgroundImage = `url(${tile.toDataURL()})`;
+}
+
 let laidOut = 0, settling = 0;
 function layOut() {
   if (scene.clientWidth < 10) return;
   laidOut = scene.clientWidth;
   arrange();
+  hour = hourAt(minutes, season, weather);
   previous = performance.now();
-  draw(0, previous);
+  if (!arriving()) draw(0, previous);
   run();
 }
 void document.fonts.ready.then(() => {
   label(seasonButton, 'Season', season);
   pauseButton.hidden = calm.matches;
+  grain();
   layOut();
   controls.toggleAttribute('data-ready', true);
   // Phone browsers change the height as their toolbars slide; only a new width needs a new valley.
