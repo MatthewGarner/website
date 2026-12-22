@@ -1,6 +1,7 @@
 import { defineCollection } from 'astro:content';
 import { z } from 'astro/zod';
 import { obsidianNotes } from './lib/loader';
+import { bookArtNames } from './lib/book-art';
 
 const notes = defineCollection({
   loader: obsidianNotes(),
@@ -18,6 +19,7 @@ const notes = defineCollection({
       status: z.enum(['reading', 'favourite']).default('favourite'),
       note: z.string().trim().optional(),
       cover: z.string().trim().min(1).optional(),
+      art: z.enum(bookArtNames).optional(),
       url: z.url({ protocol: /^https?$/ }).optional(),
     })).default([]),
   }),

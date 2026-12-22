@@ -54,7 +54,11 @@ books:
     url: https://example.com/book
 ```
 
-Only `title` and `author` are required for each book; omitted status means `favourite`. The `note` is plain text. Store optional cover images in `content/images/books/` and use their vault path as shown. Without a cover, the site creates a simple typographic jacket from the title and author. The optional `url` makes the title a link. Remove example paths and links rather than leaving them as placeholders.
+Only `title` and `author` are required for each book; omitted status means `favourite`. The `note` is plain text. Store optional cover images in `content/images/books/` and use their vault path as shown. Without a cover, the site creates a simple typographic jacket from the title and author. The optional `url` makes the title a link.
+
+Five covers are drawn and animated by the site: set `art` to `expanse`, `foundation`, `hitchhiker`, `mistborn` or `smiley`. A `cover` image takes precedence over `art`. Any section with an illustrated book is laid out as a standing shelf. The covers move gently, tilt under the pointer and can be paused; readers who prefer reduced motion see them still.
+
+Remove example paths and links rather than leaving them as placeholders.
 
 ## Sharing images
 
