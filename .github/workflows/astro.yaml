@@ -10,11 +10,13 @@ on:
 permissions:
   contents: read
 
+env:
+  ASTRO_TELEMETRY_DISABLED: 1
+
 jobs:
   publish-check:
     runs-on: ubuntu-latest
-    env:
-      ASTRO_TELEMETRY_DISABLED: 1
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -26,10 +28,52 @@ jobs:
           cache-dependency-path: site/package-lock.json
       - run: npm ci
       - run: npm run build:release
-      - run: npm --prefix site exec -- playwright install --with-deps chromium webkit
-      - run: npm run test:browser
+
+  # The image tag follows the installed @playwright/test, so dependency updates need no second edit.
+  playwright-version:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.read.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: read
+        run: |
+          version=$(jq -er '.packages["node_modules/@playwright/test"].version' site/package-lock.json)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  # Playwright's image already holds the browsers and their system packages. Installing
+  # those from the Ubuntu mirror on each run could stall for ten minutes or more.
+  browser-tests:
+    name: browser-tests (${{ matrix.name }})
+    needs: playwright-version
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    container:
+      image: mcr.microsoft.com/playwright:v${{ needs.playwright-version.outputs.version }}
+      options: --init --ipc=host
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: chromium, args: --project=chromium }
+          - { name: webkit-1, args: --project=webkit --shard=1/2 }
+          - { name: webkit-2, args: --project=webkit --shard=2/2 }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - run: npm ci
+      - run: npm run test:browser -- ${{ matrix.args }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
-          name: browser-test-results
+          name: browser-test-results-${{ matrix.name }}
           path: site/test-results/
