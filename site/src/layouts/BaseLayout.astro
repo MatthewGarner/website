@@ -93,6 +93,12 @@ const speculationRules = JSON.stringify({ prerender: [{
         <slot />
       </main>
       <footer class="site-footer">
+        <nav class="footer-links footer-sites" aria-label="My sites">
+          <a href="https://tools.matthewgarner.me/">Tools</a>
+          <a href="https://energy.matthewgarner.me/">Energy</a>
+          <a href="https://tools.matthewgarner.me/volvelle/">Volvelle</a>
+          <a href="https://nature.matthewgarner.me/">The Shifting Field</a>
+        </nav>
         <nav class="footer-links" aria-label="Elsewhere">
           <a href="/about" aria-current={current.replace(/\/$/, '') === '/about' ? 'page' : undefined}>About</a>
           {availablePages.has('bookshelf') && <a href="/bookshelf" aria-current={current.replace(/\/$/, '') === '/bookshelf' ? 'page' : undefined}>Bookshelf</a>}
