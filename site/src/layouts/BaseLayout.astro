@@ -6,7 +6,6 @@ import '../identity/identity.css';
 import themeInitUrl from '../identity/theme-init.js?url&no-inline';
 import circleHalf from '@phosphor-icons/core/assets/fill/circle-half-fill.svg?raw';
 import ReadingTransition from '../components/ReadingTransition.astro';
-import Colophon from '../components/Colophon.astro';
 import HomeArrival from '../components/HomeArrival.astro';
 import Lakeside from '../components/Lakeside.astro';
 import Viaduct from '../components/Viaduct.astro';
@@ -107,7 +106,6 @@ const speculationRules = JSON.stringify({ prerender: [{
           <a href="https://www.linkedin.com/in/matthew-garner-uk/">LinkedIn</a>
         </nav>
         <button class="mg-theme-reset" type="button" data-mg-theme-reset hidden>Use system appearance</button>
-        <Colophon />
       </footer>
     </div>
     {viaduct && <Viaduct />}
