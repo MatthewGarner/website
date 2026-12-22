@@ -154,7 +154,7 @@ Navigation, article titles and footer links draw an underline on hover or keyboa
 
 A small discovery: typing exactly `42` in the specimen reveals a Guide entry; editing the number, **Back to the specimen**, **Another phrase** or **Reset** returns to ordinary type. It supports keyboard input and reduced motion.
 
-A viaduct stands at the foot of every page except the 404. A train crosses when a reader arrives, returns the other way next time, and can be called with a click. The scene is drawn only as the footer comes near, follows light and dark, and moves nothing but the train. With reduced motion the train stands still; print and forced colours omit the scene.
+A viaduct stands at the foot of every page except the 404. A train crosses when a reader arrives, returns the other way next time, and can be called with a click. The scene is drawn only as the footer comes near, follows light and dark, and keeps the seasons by the reader's own calendar: blossom, summer green, copper leaves or snow, with the same months as the lakeside. From 18 to 31 December the train wears lights. Nothing moves but the train and whatever is falling around it, which stops when the train has gone. With reduced motion the train stands still; print and forced colours omit the scene.
 
 The 404 is the homepage valley under mist. Wiping with a pointer or finger clears it for a few seconds, and left alone it lifts around a signpost with links back. Focusing a link lifts it at once; reduced motion shows the signpost clearly from the start; without JavaScript there is no mist. The two valley pictures in `src/assets/` were captured from the lakeside at dawn and at night.
 
