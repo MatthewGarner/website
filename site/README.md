@@ -111,6 +111,7 @@ Use a preview branch for design work. These are the main places to edit; ordinar
 | Homepage entrance and opening paper fan | [src/components/HomeArrival.astro](src/components/HomeArrival.astro) |
 | Reading marker and the article end mark | [src/components/ReadingDetails.astro](src/components/ReadingDetails.astro) |
 | “About this site” and its typography playground | [src/components/Colophon.astro](src/components/Colophon.astro) |
+| Keepy-uppy on the Now page | [src/components/KeepyUppy.astro](src/components/KeepyUppy.astro), [src/scripts/keepy-uppy.ts](src/scripts/keepy-uppy.ts) |
 | Footer viaduct and train | [src/components/Viaduct.astro](src/components/Viaduct.astro), [src/scripts/viaduct.ts](src/scripts/viaduct.ts) |
 | Missing page: its words, signpost and mist | [src/components/MistyValley.astro](src/components/MistyValley.astro), [src/scripts/mist.ts](src/scripts/mist.ts) |
 | Article titles that play a trick | [src/lib/title-play.ts](src/lib/title-play.ts), [src/components/TitlePlay.astro](src/components/TitlePlay.astro) |
@@ -153,6 +154,8 @@ Navigation, article titles and footer links draw an underline on hover or keyboa
 **About this site** in the footer unfolds a small typography playground: the paper opens before its words and controls appear, then folds back on closing. Repeated clicks reverse the movement; entering the editor settles it immediately. Readers can edit the specimen, choose Oswald or Newsreader, adjust its weight and change its paper colour. **Another phrase** cycles the phrases defined in `Colophon.astro`; **Reset** restores the defaults. These changes stay within the specimen and are neither saved nor sent anywhere. Escape closes the panel and returns focus to its heading. Without JavaScript, the site note and editable specimen still work; reduced motion removes the effects.
 
 A small discovery: typing exactly `42` in the specimen reveals a Guide entry; editing the number, **Back to the specimen**, **Another phrase** or **Reset** returns to ordinary type. It supports keyboard input and reduced motion.
+
+The Now page ends with a game of keepy-uppy. Tap the ball to keep it up, or use the button, which works from the keyboard. The reader's best score stays in their own browser. Nothing moves until the ball is kicked, so it also works with reduced motion; without JavaScript and in print it is left out.
 
 A viaduct stands at the foot of every page except the 404. A train crosses when a reader arrives, returns the other way next time, and can be called with a click. The scene is drawn only as the footer comes near, follows light and dark, and keeps the seasons by the reader's own calendar: blossom, summer green, copper leaves or snow, with the same months as the lakeside. From 18 to 31 December the train wears lights. Nothing moves but the train and whatever is falling around it, which stops when the train has gone. With reduced motion the train stands still; print and forced colours omit the scene.
 
