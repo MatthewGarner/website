@@ -71,7 +71,7 @@ const escape = (value: string) => value.replace(/[&<>"']/g, ch => ({ '&': '&amp;
 function validateOrigin(origin: string) {
   const url = new URL(origin);
   if (url.origin !== origin || !(origin === TOOLS_ORIGIN || (url.protocol === 'http:' && ['127.0.0.1', 'localhost'].includes(url.hostname)))) {
-    throw new Error('Tool embed origin must be Tools Lab or a local preview server.');
+    throw new Error('Tool embed origin must be Tools or a local preview server.');
   }
 }
 export function exampleURLs(example: ToolExample, origin = TOOLS_ORIGIN, registry = toolCatalogue) {
