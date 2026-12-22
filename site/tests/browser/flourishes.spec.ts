@@ -1,0 +1,149 @@
+import { test, expect, type Page } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+
+const phone = { viewport: { width: 320, height: 740 }, hasTouch: true, isMobile: true };
+const accessible = async (page: Page, part: string) =>
+  expect((await new AxeBuilder({ page }).include(part).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()).violations).toEqual([]);
+const toFoot = (page: Page) => page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+const train = (page: Page) => page.locator('[data-viaduct-train]');
+/** The mist's opacity over a point in the valley, from 0 to 255. */
+const mistAt = (page: Page, x: number, y: number) => page.locator('[data-mist]').evaluate((el, [x, y]) => {
+  const canvas = el as HTMLCanvasElement;
+  return canvas.getContext('2d')!.getImageData(Math.floor(canvas.width * x), Math.floor(canvas.height * y), 1, 1).data[3];
+}, [x, y]);
+
+test('a train crosses when the reader reaches the foot of a page, then rests', async ({ page }) => {
+  await page.goto('/the-gardening-metaphor');
+  await page.setViewportSize({ width: 1000, height: 500 });
+  await expect(train(page)).not.toHaveAttribute('data-running');
+  await toFoot(page);
+  await expect(train(page)).toHaveAttribute('data-running');
+  const crossings = () => train(page).evaluate((el) => el.getAnimations().map((animation) => (animation.effect as KeyframeEffect).getKeyframes()[0].transform));
+  expect((await crossings())[0]).toContain('scaleX(1)');
+  await train(page).evaluate((el) => el.getAnimations()[0].finish());
+  await expect(train(page)).not.toHaveAttribute('data-running');
+  // Clicking calls the return service.
+  await page.locator('[data-viaduct]').click();
+  expect((await crossings())[0]).toContain('scaleX(-1)');
+  // Changing the appearance repaints the scene without stopping the train.
+  const before = await page.locator('[data-viaduct-land]').evaluate((el) => (el as HTMLCanvasElement).toDataURL());
+  await page.evaluate(() => { document.documentElement.dataset.theme = 'dark'; });
+  await expect.poll(() => page.locator('[data-viaduct-land]').evaluate((el) => (el as HTMLCanvasElement).toDataURL())).not.toBe(before);
+  await expect(train(page)).toHaveAttribute('data-running');
+});
+
+test('the viaduct reaches the bottom of short pages and never widens a phone', async ({ browser, baseURL }) => {
+  const tall = await browser.newPage({ baseURL, viewport: { width: 1200, height: 1800 } });
+  await tall.goto('/about');
+  expect(await tall.locator('[data-viaduct]').evaluate((el) => Math.round(el.getBoundingClientRect().bottom))).toBe(1800);
+  await tall.close();
+  const context = await browser.newContext({ baseURL, ...phone, reducedMotion: 'reduce' });
+  const page = await context.newPage();
+  for (const path of ['/', '/writing', '/bookshelf', '/drifting']) {
+    await page.goto(path);
+    await toFoot(page);
+    // With reduced motion the train stands on the viaduct.
+    await expect(train(page)).toHaveAttribute('data-running');
+    expect(await train(page).evaluate((el) => el.getAnimations().length)).toBe(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  }
+  await context.close();
+});
+
+test('mist hides the way home until it is wiped, and creeps back', async ({ page }) => {
+  await page.goto('/404.html');
+  await expect(page.locator('[data-viaduct]')).toHaveCount(0);
+  expect(await mistAt(page, .3, .7)).toBeGreaterThan(150);
+  const box = (await page.locator('[data-valley]').boundingBox())!;
+  await page.mouse.move(box.x + box.width * .25, box.y + box.height * .7);
+  await page.mouse.move(box.x + box.width * .35, box.y + box.height * .7, { steps: 8 });
+  await expect.poll(() => mistAt(page, .3, .7)).toBeLessThan(40);
+  await page.mouse.move(box.x + box.width * .9, box.y + box.height * .1);
+  await expect.poll(() => mistAt(page, .3, .7), { timeout: 25_000 }).toBeGreaterThan(80);
+});
+
+test('left alone, the mist lifts around a working signpost', async ({ page }) => {
+  await page.goto('/404.html');
+  await expect.poll(() => mistAt(page, .62, .75), { timeout: 20_000 }).toBeLessThan(10);
+  await page.getByRole('navigation', { name: 'Ways back' }).getByRole('link', { name: 'Writing' }).click();
+  await expect(page).toHaveURL(/\/writing\/?$/);
+});
+
+test('keyboard focus finds the signpost through the mist', async ({ page }) => {
+  await page.goto('/404.html');
+  const home = page.getByRole('navigation', { name: 'Ways back' }).getByRole('link', { name: 'Home' });
+  await home.focus();
+  expect(await mistAt(page, .62, .75)).toBeLessThan(10);
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL('/');
+});
+
+test('the misty page fits a narrow phone in both themes with reduced motion', async ({ browser, baseURL }, testInfo) => {
+  const context = await browser.newContext({ baseURL, ...phone, reducedMotion: 'reduce' });
+  const page = await context.newPage();
+  for (const colorScheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme });
+    await page.goto('/404.html');
+    await expect(page.getByRole('heading', { name: 'Lost in the mist.' })).toBeVisible();
+    for (const link of await page.getByRole('navigation', { name: 'Ways back' }).getByRole('link').all()) {
+      const box = (await link.boundingBox())!;
+      expect(box.x).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width).toBeLessThanOrEqual(320);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+    await accessible(page, 'main');
+    await page.locator('main').screenshot({ path: testInfo.outputPath(`mist-${colorScheme}.png`) });
+  }
+  await context.close();
+});
+
+test('without JavaScript the 404 is a clear view with its links', async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ baseURL, javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.goto('/404.html');
+  await page.getByRole('navigation', { name: 'Ways back' }).getByRole('link', { name: 'Writing' }).click();
+  await expect(page).toHaveURL(/\/writing\/?$/);
+  // No empty band where the train would be.
+  await expect(page.locator('[data-viaduct]')).not.toBeVisible();
+  await context.close();
+});
+
+test('a title invents statistics while keeping its real name', async ({ page }) => {
+  await page.goto('/pet-peeves-1');
+  const real = '97.3% of {people like you} do this';
+  const title = page.getByRole('heading', { level: 1, name: real });
+  await expect(title).toHaveText(real);
+  const button = page.getByRole('button', { name: 'Another statistic' });
+  await button.press('Enter');
+  await expect(title).toHaveText(/^\d\d\.\d% of \{gardeners\} do this$/);
+  await expect(page.locator('[data-title-status]')).toHaveText(/\{gardeners\}/);
+  await button.click();
+  await expect(title).toHaveText(/\{people called Keith\}/);
+  await accessible(page, 'main');
+});
+
+test('Drifting wanders off once and stays put when given a direction', async ({ page }) => {
+  await page.goto('/drifting');
+  const title = page.getByRole('heading', { level: 1, name: 'Drifting' });
+  await expect(title).toHaveAttribute('data-adrift');
+  await page.getByRole('button', { name: 'Give it a direction' }).click();
+  await expect(title).not.toHaveAttribute('data-adrift');
+  await expect(page.getByRole('button', { name: 'Let it drift' })).toBeVisible();
+  await expect.poll(() => page.locator('.title-letter').evaluateAll((letters) => letters.every((el) => getComputedStyle(el).transform === 'none'))).toBe(true);
+  await page.waitForTimeout(2500);
+  await expect(title).not.toHaveAttribute('data-adrift');
+});
+
+test('titles keep still with reduced motion', async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ baseURL, ...phone, reducedMotion: 'reduce' });
+  const page = await context.newPage();
+  await page.goto('/drifting');
+  await expect(page.locator('[data-title-play]')).not.toBeVisible();
+  await page.waitForTimeout(2300);
+  await expect(page.getByRole('heading', { level: 1, name: 'Drifting' })).not.toHaveAttribute('data-adrift');
+  await page.goto('/pet-peeves-1');
+  await page.getByRole('button', { name: 'Another statistic' }).tap();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/\{gardeners\}/);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  await context.close();
+});

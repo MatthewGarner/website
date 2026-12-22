@@ -34,7 +34,7 @@ const dist = path.join(project, 'dist');
 // Serve the production headers so every browser test runs under the real policy.
 const headers = securityHeaders(dist);
 const port = Number(process.env.BROWSER_TEST_PORT ?? 4335);
-const types: Record<string, string> = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.xml': 'application/xml' };
+const types: Record<string, string> = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.xml': 'application/xml' };
 http.createServer((request, response) => {
   let file: string;
   try { file = path.resolve(dist, '.' + decodeURIComponent(new URL(request.url!, 'http://localhost').pathname)); }

@@ -80,6 +80,7 @@ The `/social/` URL space is reserved for these generated images; do not use it f
 | `featured: true` | Prioritises the piece for the homepage. |
 | `featureOrder` | Orders featured pieces: `1` first, then `2`, then `3`. Ties use the date. |
 | `excerpt` | Optional longer text for the homepage preview; otherwise taken from the opening text. |
+| `titlePlay` | Optional trick for the title, with a small button beneath it. `drift` lets the letters wander until given a direction; `statistic` invents a new figure for titles shaped like `97.3% of {people like you} do this`. Use it only where it suits the piece. The groups in the braces are listed in `src/lib/title-play.ts`. |
 | `slug` | Fixes the URL independently of the filename. Example: `slug: small-observations`. |
 | `aliases` | A list of old URL paths that should redirect to this piece. |
 

@@ -6,6 +6,7 @@ import arrowLeft from '@phosphor-icons/core/assets/regular/arrow-left.svg?raw';
 import Footnotes from '../components/Footnotes.astro';
 import QuotePassage from '../components/QuotePassage.astro';
 import ReadingDetails from '../components/ReadingDetails.astro';
+import TitlePlay from '../components/TitlePlay.astro';
 import ToolEmbeds from '../components/ToolEmbeds.astro';
 import NowPage from '../components/NowPage.astro';
 import BookshelfPage from '../components/BookshelfPage.astro';
@@ -27,6 +28,7 @@ const personalPage = isPersonalPage(note.id);
     <a class="back-link" href="/writing"><span class="icon" aria-hidden="true" set:html={arrowLeft} />All writing</a>
     <header class="essay-heading">
       <h1 data-reading-title={noteHref(note.id)}>{note.data.title}</h1>
+      {note.data.titlePlay && <TitlePlay play={note.data.titlePlay} />}
       {note.data.description && <p class="essay-description">{description(note)}</p>}
       <p class="essay-meta"><span class="writing-type">{writingType(note)}</span>{note.data.date && <time datetime={note.data.date.toISOString()}>{longDate(note.data.date)}</time>}<span>{readingMinutes(note)} min read</span></p>
     </header>

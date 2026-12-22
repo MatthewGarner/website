@@ -2,6 +2,7 @@ import { defineCollection } from 'astro:content';
 import { z } from 'astro/zod';
 import { obsidianNotes } from './lib/loader';
 import { bookArtNames } from './lib/book-art';
+import { titlePlays } from './lib/title-play';
 
 const notes = defineCollection({
   loader: obsidianNotes(),
@@ -11,7 +12,7 @@ const notes = defineCollection({
     localDraft: z.boolean().default(false),
     aliases: z.array(z.string()).default([]), type: z.string().trim().min(1).max(40).default('essay'),
     featured: z.boolean().default(false), featureOrder: z.number().int().positive().optional(),
-    excerpt: z.string().trim().optional(),
+    excerpt: z.string().trim().optional(), titlePlay: z.enum(titlePlays).optional(),
     updated: z.coerce.date().optional(),
     books: z.array(z.object({
       title: z.string().trim().min(1),
