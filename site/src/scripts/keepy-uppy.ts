@@ -157,7 +157,8 @@ pitch.addEventListener('pointerdown', (event) => {
 button.addEventListener('click', () => { if (ball.y > height * .45) kick(ball.x + (ball.x - width / 2) * .06); });
 button.addEventListener('keydown', (event) => { if (event.repeat) event.preventDefault(); });
 
-addEventListener('resize', lay);
+// Safari can run this before the styles arrive, so the pitch is measured again whenever its size settles.
+if ('ResizeObserver' in window) new ResizeObserver(lay).observe(pitch); else (window as Window).addEventListener('resize', lay);
 new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 tally();
 game.hidden = false;
