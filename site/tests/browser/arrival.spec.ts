@@ -55,20 +55,33 @@ test('Back and a scrolled reload preserve the page without replaying the entranc
 });
 
 test('a slower rendering timeline finishes before the entrance state is cleared', async ({ page }) => {
-  await page.goto('/');
-  await expect(page.locator('[data-home-arrival]')).toHaveCount(1);
-  await page.evaluate(() => {
-    const animations = document.getAnimations().filter(animation => (animation as CSSAnimation).animationName?.startsWith('arrive-'));
-    for (const animation of animations) animation.playbackRate = .35;
-    // Removing the CSS selector resets retained animation objects to idle; record completion first.
-    (window as any).arrivalFinished = false;
-    void Promise.all(animations.map(animation => animation.finished)).then(() => { (window as any).arrivalFinished = true; }, () => {});
+  // Slow each animation from inside the page as it begins. Doing it from here would race the entrance on a busy machine.
+  await page.addInitScript(() => {
+    const slowed = new Map<Animation, Promise<unknown>>();
+    let began = 0;
+    document.addEventListener('animationstart', event => {
+      if (!event.animationName.startsWith('arrive-')) return;
+      for (const animation of document.getAnimations()) {
+        if (slowed.has(animation) || !(animation as CSSAnimation).animationName?.startsWith('arrive-')) continue;
+        animation.playbackRate = .35;
+        animation.currentTime = 0;
+        // Removing the CSS selector resets retained animation objects to idle; keep their original promises.
+        slowed.set(animation, animation.finished);
+      }
+      if (began) return;
+      began = performance.now();
+      new MutationObserver((_, observer) => {
+        observer.disconnect();
+        (window as any).arrivalTook = performance.now() - began;
+        void Promise.all(slowed.values()).then(() => { (window as any).arrivalFinished = true; }, () => { (window as any).arrivalFinished = false; });
+      }).observe(document.documentElement, { attributeFilter: ['data-home-arrival'] });
+    });
   });
+  await page.goto('/');
   // A cold compositor can lag wall-clock time; cleanup must follow animation completion.
-  await page.waitForTimeout(1100);
-  await expect(page.locator('[data-home-arrival]')).toHaveCount(1);
+  await expect.poll(() => page.evaluate(() => (window as any).arrivalFinished)).toBe(true);
+  expect(await page.evaluate(() => (window as any).arrivalTook)).toBeGreaterThan(1100);
   await expect(page.locator('[data-home-arrival]')).toHaveCount(0);
-  expect(await page.evaluate(() => (window as any).arrivalFinished)).toBe(true);
 });
 
 test('an early preview choice finishes the entrance and remains actionable', async ({ page }) => {
