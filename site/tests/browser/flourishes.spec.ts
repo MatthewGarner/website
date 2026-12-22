@@ -32,6 +32,28 @@ test('a train crosses when the reader reaches the foot of a page, then rests', a
   await expect(train(page)).toHaveAttribute('data-running');
 });
 
+test('the viaduct keeps the seasons, and the train wears lights at the end of December', async ({ page }) => {
+  await page.setViewportSize({ width: 1000, height: 500 });
+  const painted = (name: string) => page.locator(`[data-viaduct-${name}]`).evaluate((el) => (el as HTMLCanvasElement).toDataURL());
+  const visit = async (day: string) => {
+    await page.clock.setFixedTime(new Date(`${day}T12:00:00`));
+    await page.goto('/about');
+    await toFoot(page);
+    await expect(train(page)).toHaveAttribute('data-running');
+    return { land: await painted('land'), train: await painted('train'), falling: await page.locator('[data-viaduct-air]').evaluate((el) => (el as HTMLCanvasElement).width > 0) };
+  };
+  const spring = await visit('2027-04-10'), summer = await visit('2027-07-10'), autumn = await visit('2027-10-10');
+  const winter = await visit('2027-12-17'), festive = await visit('2027-12-18'), january = await visit('2028-01-01');
+  expect(new Set([spring, summer, autumn, winter].map(({ land }) => land)).size).toBe(4);
+  expect([spring, summer, autumn, winter].map(({ falling }) => falling)).toEqual([true, false, true, true]);
+  expect(festive.land).toBe(winter.land);
+  expect(festive.train).not.toBe(winter.train);
+  expect(january.train).toBe(winter.train);
+  // The snow stops with the train.
+  await train(page).evaluate((el) => el.getAnimations()[0].finish());
+  await expect.poll(() => page.locator('[data-viaduct-air]').evaluate((el) => (el as HTMLCanvasElement).width)).toBe(0);
+});
+
 test('the viaduct reaches the bottom of short pages and never widens a phone', async ({ browser, baseURL }) => {
   const tall = await browser.newPage({ baseURL, viewport: { width: 1200, height: 1800 } });
   await tall.goto('/about');
