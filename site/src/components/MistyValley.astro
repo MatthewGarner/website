@@ -1,0 +1,56 @@
+---
+interface Props { links: { href: string; label: string }[]; }
+const { links } = Astro.props;
+---
+<!-- The homepage valley under cloud. Wiping clears it; left alone, it lifts around the signpost.
+     Without JavaScript there is no mist, only the view and the way home. -->
+<section class="valley" data-valley>
+  <canvas data-mist aria-hidden="true"></canvas>
+  <div class="valley-words">
+    <h1>Lost in the mist.</h1>
+    <p>This page may have moved, or the link might be a little off.</p>
+  </div>
+  <nav class="signpost" aria-label="Ways back" data-signpost>
+    {links.map(({ href, label }) => <a href={href}>{label}</a>)}
+  </nav>
+</section>
+<script>
+  import '../scripts/mist';
+</script>
+<style>
+  .valley {
+    position: relative; overflow: clip; touch-action: pan-y; user-select: none; -webkit-user-select: none;
+    height: clamp(480px, calc(100svh - 190px), 760px); margin-inline: calc(50% - 50vw);
+    background: #8d87b8 url('../assets/valley-day.webp') 60% 100% / cover;
+    --words: #24212c;
+  }
+  :root[data-theme='dark'] .valley { background-color: #2a2342; background-image: url('../assets/valley-night.webp'); --words: #fffaf0; }
+  /* The mist covers the signpost but never the words. */
+  .valley canvas { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .valley-words { position: relative; z-index: 2; width: min(1120px, calc(100% - 80px)); margin-inline: auto; padding-top: clamp(32px, 6svh, 60px); color: var(--words); pointer-events: none; }
+  .valley-words h1 { color: inherit; font-size: clamp(48px, 7vw, 86px); line-height: 1.08; }
+  .valley-words p { max-width: 21em; margin-top: 18px; font-size: clamp(22px, 2.4vw, 28px); line-height: 1.3; }
+  .signpost { position: absolute; left: 62%; bottom: 8%; width: 14px; height: 236px; border-radius: 3px 3px 0 0; background: linear-gradient(90deg, #6d4a3c 55%, #4b3140); }
+  .signpost a {
+    --tip: polygon(0 0, 87% 0, 100% 50%, 87% 100%, 0 100%);
+    position: absolute; left: -22px; width: 164px; height: 46px; padding-left: 18px; background: #f6ead0; color: #24212c;
+    font-size: 22px; font-weight: 500; line-height: 45px; text-decoration: none; clip-path: var(--tip);
+  }
+  .signpost a:nth-child(1) { top: 16px; }
+  .signpost a:nth-child(2) { top: 70px; left: -128px; padding-left: 36px; --tip: polygon(13% 0, 100% 0, 100% 100%, 13% 100%, 0 50%); }
+  .signpost a:nth-child(3) { top: 124px; }
+  .signpost a:hover { background: #f0a04a; }
+  /* The arrow shape would clip an outline, so focus is shown inside it. */
+  .signpost a:focus-visible { outline: 0; background: #24212c; color: #fffaf0; text-decoration: underline; }
+  @media (max-width: 760px) {
+    .valley { height: clamp(480px, calc(100svh - 200px), 640px); }
+    .valley-words { width: calc(100% - 40px); }
+    .signpost { left: 46%; }
+  }
+  @media print { .valley { height: auto; background: none !important; --words: #222; } .valley canvas, .signpost { display: none; } }
+  @media (forced-colors: active) { .valley canvas { display: none; } .signpost a { clip-path: none; border: 1px solid; } .signpost a:focus-visible { outline: 2px solid; } }
+</style>
+<style is:global>
+  /* The view runs edge to edge, past any scrollbar. */
+  body:has(.valley) { overflow-x: clip; }
+</style>

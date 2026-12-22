@@ -111,6 +111,9 @@ Use a preview branch for design work. These are the main places to edit; ordinar
 | Homepage entrance and opening paper fan | [src/components/HomeArrival.astro](src/components/HomeArrival.astro) |
 | Reading marker and the article end mark | [src/components/ReadingDetails.astro](src/components/ReadingDetails.astro) |
 | “About this site” and its typography playground | [src/components/Colophon.astro](src/components/Colophon.astro) |
+| Footer viaduct and train | [src/components/Viaduct.astro](src/components/Viaduct.astro), [src/scripts/viaduct.ts](src/scripts/viaduct.ts) |
+| Missing page: its words, signpost and mist | [src/components/MistyValley.astro](src/components/MistyValley.astro), [src/scripts/mist.ts](src/scripts/mist.ts) |
+| Article titles that play a trick | [src/lib/title-play.ts](src/lib/title-play.ts), [src/components/TitlePlay.astro](src/components/TitlePlay.astro) |
 | Site name, navigation, footer links, default description and theme toggle | [src/layouts/BaseLayout.astro](src/layouts/BaseLayout.astro) |
 | Colours, spacing, typography, mobile layouts and transitions | [src/styles/global.css](src/styles/global.css) |
 | Article layout, reading time and “Keep reading” | [src/pages/[...slug].astro](src/pages/%5B...slug%5D.astro) |
@@ -149,7 +152,13 @@ Navigation, article titles and footer links draw an underline on hover or keyboa
 
 **About this site** in the footer unfolds a small typography playground: the paper opens before its words and controls appear, then folds back on closing. Repeated clicks reverse the movement; entering the editor settles it immediately. Readers can edit the specimen, choose Oswald or Newsreader, adjust its weight and change its paper colour. **Another phrase** cycles the phrases defined in `Colophon.astro`; **Reset** restores the defaults. These changes stay within the specimen and are neither saved nor sent anywhere. Escape closes the panel and returns focus to its heading. Without JavaScript, the site note and editable specimen still work; reduced motion removes the effects.
 
-Two small discoveries: typing exactly `42` in the specimen reveals a Guide entry; editing the number, **Back to the specimen**, **Another phrase** or **Reset** returns to ordinary type. On the 404, **Give it a tug** untangles a thread into a Home link; the thread can be wound back up. Both support keyboard input and reduced motion. The thread lives in `src/components/LooseEnd.astro` and disappears without JavaScript, leaving the usual reading link.
+A small discovery: typing exactly `42` in the specimen reveals a Guide entry; editing the number, **Back to the specimen**, **Another phrase** or **Reset** returns to ordinary type. It supports keyboard input and reduced motion.
+
+A viaduct stands at the foot of every page except the 404. A train crosses when a reader arrives, returns the other way next time, and can be called with a click. The scene is drawn only as the footer comes near, follows light and dark, and moves nothing but the train. With reduced motion the train stands still; print and forced colours omit the scene.
+
+The 404 is the homepage valley under mist. Wiping with a pointer or finger clears it for a few seconds, and left alone it lifts around a signpost with links back. Focusing a link lifts it at once; reduced motion shows the signpost clearly from the start; without JavaScript there is no mist. The two valley pictures in `src/assets/` were captured from the lakeside at dawn and at night.
+
+An article's title can play a trick with the `titlePlay` property. See [the authoring guide](AUTHORING.md#properties).
 
 ### Reading interactions and browser checks
 

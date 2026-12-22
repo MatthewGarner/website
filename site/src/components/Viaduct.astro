@@ -1,0 +1,15 @@
+<!-- The foot of every page: a viaduct, and a small train that crosses when a reader arrives. -->
+<div class="viaduct" data-viaduct aria-hidden="true">
+  <canvas data-viaduct-land></canvas>
+  <canvas class="viaduct-train" data-viaduct-train></canvas>
+</div>
+<script>
+  import '../scripts/viaduct';
+</script>
+<style>
+  .viaduct { position: relative; flex: none; height: clamp(180px, 20vw, 270px); margin-top: auto; overflow: clip; }
+  .viaduct canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .viaduct .viaduct-train { inset: 0 auto auto 0; visibility: hidden; }
+  .viaduct .viaduct-train[data-running] { visibility: visible; will-change: transform; }
+  @media (scripting: none), print, (forced-colors: active) { .viaduct { display: none; } }
+</style>

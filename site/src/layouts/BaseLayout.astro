@@ -9,9 +9,10 @@ import ReadingTransition from '../components/ReadingTransition.astro';
 import Colophon from '../components/Colophon.astro';
 import HomeArrival from '../components/HomeArrival.astro';
 import Lakeside from '../components/Lakeside.astro';
+import Viaduct from '../components/Viaduct.astro';
 import { listedPersonalPages } from '../lib/content';
-interface Props { title?: string; description?: string; article?: boolean; localDraft?: boolean; socialImage?: string; }
-const { title, description = 'Writing about technology, work and the things in between. Small tools for thinking clearly.', article = false, localDraft = false, socialImage } = Astro.props;
+interface Props { title?: string; description?: string; article?: boolean; localDraft?: boolean; socialImage?: string; viaduct?: boolean; }
+const { title, description = 'Writing about technology, work and the things in between. Small tools for thinking clearly.', article = false, localDraft = false, socialImage, viaduct = true } = Astro.props;
 const pageTitle = title ? `${title} — Matthew Garner` : 'Matthew Garner';
 const imageUrl = new URL(socialImage || '/static/og-image.png', Astro.site);
 const imageAlt = socialImage ? pageTitle : 'Matthew Garner — writing and small tools';
@@ -103,6 +104,7 @@ const speculationRules = JSON.stringify({ prerender: [{
         <Colophon />
       </footer>
     </div>
+    {viaduct && <Viaduct />}
     <script>
       import '../identity/appearance.js';
     </script>
