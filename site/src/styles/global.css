@@ -126,6 +126,7 @@ h1, h2, h3, .article-title { color: var(--heading); font-family: var(--display);
 .book-note { margin-top: 15px; font-size: 21px; line-height: 1.4; }
 .site-footer { border-top: 1px solid var(--line); padding: 22px 0 30px; font-size: 23px; }
 .footer-links { display: flex; flex-wrap: wrap; gap: 12px 34px; }
+.footer-links + .footer-links { margin-top: 12px; color: var(--muted); }
 .site-footer a { text-decoration: none; }
 .page-heading { padding: clamp(32px, 6svh, 65px) 0 clamp(28px, 5svh, 55px); max-width: 760px; }
 .page-heading h1 { font-size: clamp(58px, 7vw, 86px); line-height: 1.08; }
