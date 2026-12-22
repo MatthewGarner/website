@@ -15,6 +15,14 @@ const now = personalPages.find((note) => note.id === 'now');
       <a href="/about">A little more about me <span aria-hidden="true">→</span></a>
     </div>
   </section>
+  <div class="scene-controls" role="group" aria-label="Lakeside scene" data-lakeside-controls>
+    <span class="scene-clock" aria-hidden="true" data-lakeside-clock>00:00</span>
+    <input type="range" min="0" max="1439" step="1" aria-label="Time of day" data-lakeside-time />
+    <button type="button" data-lakeside-season>Winter</button>
+    <button type="button" aria-label="Weather: Clear" data-lakeside-weather>Clear</button>
+    <button type="button" aria-label="Return to the time now" data-lakeside-now>Now</button>
+    <button type="button" aria-label="Pause the scene" data-lakeside-pause>Pause</button>
+  </div>
   <section class="writing-preview" aria-labelledby="writing-title">
     <div class="selected-writing">
       <div class="section-heading"><h2 id="writing-title">Selected writing</h2><a class="all-writing" href="/writing">All writing <span aria-hidden="true">→</span></a></div>
@@ -47,4 +55,5 @@ const now = personalPages.find((note) => note.id === 'now');
 </BaseLayout>
 <script>
   import '../scripts/previews';
+  import '../scripts/lakeside/scene';
 </script>
