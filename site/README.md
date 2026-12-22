@@ -106,6 +106,8 @@ Use a preview branch for design work. These are the main places to edit; ordinar
 | Illustrated book covers: names and lettering, drawings, movement | `src/lib/book-art.ts`, `src/scripts/book-cover-art.ts` and `src/scripts/book-covers.ts` |
 | Homepage introduction and Tools link | [src/pages/index.astro](src/pages/index.astro) |
 | Homepage headline and its pointer/touch response | [src/components/ResponsiveHeadline.astro](src/components/ResponsiveHeadline.astro) |
+| Homepage lakeside: its sky and controls layout | [src/components/Lakeside.astro](src/components/Lakeside.astro), [src/styles/lakeside.css](src/styles/lakeside.css) |
+| Homepage lakeside: terrain, scenery, the robin and pointer/touch response | [src/scripts/lakeside/](src/scripts/lakeside/) |
 | Homepage entrance and opening paper fan | [src/components/HomeArrival.astro](src/components/HomeArrival.astro) |
 | Reading marker and the article end mark | [src/components/ReadingDetails.astro](src/components/ReadingDetails.astro) |
 | “About this site” and its typography playground | [src/components/Colophon.astro](src/components/Colophon.astro) |
@@ -136,6 +138,8 @@ Use the browser's **content viewport in CSS pixels**, after its toolbar and tabs
 Homepage display type, preview type and spacing use both viewport width and small viewport height (`svh`) with fixed readable minimums. Shared headers and page-opening spacing also respond to height. Keep article prose at its reading size. Do not force content into `100vh`, hide overflow, truncate previews or scale the whole page to fit. At higher browser zoom, reflow and vertical scrolling take priority over fitting everything above the fold. Longer future titles or excerpts may also require scrolling.
 
 The viewport browser checks verify complete bounding rectangles rather than mere visibility, including all preview selections, both appearances, short laptop windows, mobile and the reduced CSS viewport at 200% zoom.
+
+The homepage opens on a lakeside drawn in the browser at the reader's own hour and season; it fetches no data. The terrain is built a few milliseconds at a time, layers that only change with the hour are repainted every two minutes, and drawing stops offscreen, in hidden tabs, when paused and under reduced motion. Nothing in the scene follows the pointer except the robin, who flies off when approached. Without JavaScript, in print and in forced colours, the page falls back to plain paper.
 
 On a fresh homepage visit, the headline arrives line by line, the introduction follows, the section rules draw and the desktop paper stack briefly fans apart. The sequence finishes within a second. A background tab waits until it is first shown, and phone viewport changes do not cancel it. Refreshing at the top replays the entrance; returning through site navigation, Back, a section link or a refresh partway down keeps the page still. Clicking, typing or scrolling settles it immediately.
 

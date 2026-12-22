@@ -1,0 +1,20 @@
+---
+import { INKS, firstLight } from '../scripts/lakeside/hour';
+// The sky for every half hour, so the page opens in the right light before the scene is drawn.
+const skies = firstLight();
+---
+<!-- Without JavaScript none of this applies, and the homepage stays plain paper. -->
+<script is:inline define:vars={{ skies, inks: INKS }}>
+  const now = new Date();
+  const row = skies[Math.floor(((now.getMonth() + 1) % 12) / 3)][now.getHours() * 2 + Math.floor(now.getMinutes() / 30)];
+  const root = document.documentElement;
+  ['--sky-top', '--sky-middle', '--sky-foot'].forEach((name, i) => root.style.setProperty(name, '#' + row.slice(i * 6, i * 6 + 6)));
+  root.style.setProperty('--masthead-ink', inks[row[18]]);
+  root.style.setProperty('--intro-ink', inks[row[19]]);
+  root.setAttribute('data-scene', '');
+</script>
+<div class="lakeside" data-lakeside aria-hidden="true">
+  <canvas data-lakeside-land></canvas>
+  <div class="lakeside-grain"></div>
+</div>
+<div class="lakeside lakeside-front" aria-hidden="true"><canvas data-lakeside-robin hidden></canvas></div>

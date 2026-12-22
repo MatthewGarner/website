@@ -1,12 +1,14 @@
 ---
 import '@fontsource-variable/newsreader/standard-italic.css';
 import '../styles/global.css';
+import '../styles/lakeside.css';
 import '../identity/identity.css';
 import themeInitUrl from '../identity/theme-init.js?url&no-inline';
 import circleHalf from '@phosphor-icons/core/assets/fill/circle-half-fill.svg?raw';
 import ReadingTransition from '../components/ReadingTransition.astro';
 import Colophon from '../components/Colophon.astro';
 import HomeArrival from '../components/HomeArrival.astro';
+import Lakeside from '../components/Lakeside.astro';
 import { listedPersonalPages } from '../lib/content';
 interface Props { title?: string; description?: string; article?: boolean; localDraft?: boolean; socialImage?: string; }
 const { title, description = 'Writing about technology, work and the things in between. Small tools for thinking clearly.', article = false, localDraft = false, socialImage } = Astro.props;
@@ -72,6 +74,7 @@ const speculationRules = JSON.stringify({ prerender: [{
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
+    {current === '/' && <Lakeside />}
     <div class="site-frame">
       <header class="mg-masthead site-header">
         <a class="mg-identity identity" href="/" aria-current={current === '/' ? 'page' : undefined}>Matthew Garner</a>

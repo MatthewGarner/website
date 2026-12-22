@@ -30,15 +30,22 @@ async function fits(page: Page, elements: Locator) {
     expect(rect.bottom, rect.text).toBeLessThanOrEqual(viewport.height);
     expect(rect.right, rect.text).toBeLessThanOrEqual(viewport.width);
   }
-  expect(await page.evaluate(() => scrollY)).toBe(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(viewport.width);
 }
 
+// The lakeside takes the opening view; the writing follows as one complete choice.
+async function openWriting(page: Page) {
+  expect(await page.evaluate(() => scrollY)).toBe(0);
+  await fits(page, page.locator('.site-header, .intro, .scene-controls, .section-heading'));
+  await page.locator('.writing-preview').evaluate(el => scrollTo({ top: el.getBoundingClientRect().top - 4, behavior: 'instant' }));
+}
+
 for (const viewport of laptops) {
-  test(`the complete homepage reading choice fits ${viewport.width}×${viewport.height}`, async ({ page }) => {
+  test(`the scene, then the complete homepage reading choice, fit ${viewport.width}×${viewport.height}`, async ({ page }) => {
     await page.setViewportSize(viewport);
     await load(page);
-    await fits(page, page.locator('.site-header, .intro, .writing-preview'));
+    await openWriting(page);
+    await fits(page, page.locator('.writing-preview'));
     await fits(page, page.locator('.article-title, .writing-row-meta, .preview-button'));
     const height = await page.locator('.writing-preview').evaluate(el => el.getBoundingClientRect().height);
     for (const button of await page.locator('.preview-button').all()) {
@@ -60,14 +67,18 @@ test('the short laptop opening stays complete in both appearances', async ({ pag
     await page.emulateMedia({ colorScheme });
     await load(page);
     await expect(page.locator('html')).toHaveAttribute('data-theme', colorScheme);
-    await fits(page, page.locator('.site-header, .intro, .writing-preview'));
+    await openWriting(page);
+    await fits(page, page.locator('.writing-preview'));
   }
 });
 
-test('phone readers see a complete first writing choice on load', async ({ page }) => {
+test('phone readers see the whole introduction on load, then a complete first writing choice', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 744 });
   await load(page);
-  await fits(page, page.locator('.site-header, .intro, .writing-row:first-child'));
+  expect(await page.evaluate(() => scrollY)).toBe(0);
+  await fits(page, page.locator('.site-header, .intro h1, .intro-copy'));
+  await page.locator('.writing-preview').evaluate(el => scrollTo({ top: el.getBoundingClientRect().top - 4, behavior: 'instant' }));
+  await fits(page, page.locator('.writing-row:first-child'));
   await fits(page, page.locator('.writing-row:first-child summary'));
   await expect(page.locator('.preview-panel')).toBeHidden();
 });
