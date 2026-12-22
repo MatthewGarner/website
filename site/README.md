@@ -110,7 +110,6 @@ Use a preview branch for design work. These are the main places to edit; ordinar
 | Homepage lakeside: terrain, scenery, the robin and pointer/touch response | [src/scripts/lakeside/](src/scripts/lakeside/) |
 | Homepage entrance and opening paper fan | [src/components/HomeArrival.astro](src/components/HomeArrival.astro) |
 | Reading marker and the article end mark | [src/components/ReadingDetails.astro](src/components/ReadingDetails.astro) |
-| “About this site” and its typography playground | [src/components/Colophon.astro](src/components/Colophon.astro) |
 | Keepy-uppy on the Now page | [src/components/KeepyUppy.astro](src/components/KeepyUppy.astro), [src/scripts/keepy-uppy.ts](src/scripts/keepy-uppy.ts) |
 | Footer viaduct and train | [src/components/Viaduct.astro](src/components/Viaduct.astro), [src/scripts/viaduct.ts](src/scripts/viaduct.ts) |
 | Missing page: its words, signpost and mist | [src/components/MistyValley.astro](src/components/MistyValley.astro), [src/scripts/mist.ts](src/scripts/mist.ts) |
@@ -151,10 +150,6 @@ The headline responds to the pointer and ripples on a touch tap, then rests. Pap
 
 Navigation, article titles and footer links draw an underline on hover or keyboard focus; directional arrows move slightly with them. Ordinary links in the writing retain their visible underlines. Longer pieces gain a small marker in the desktop margin, or a fine line at the top on smaller screens. It measures only the prose, appears when that prose exceeds one and a half screen heights, and updates after images, fonts or screen sizes change. A short end mark draws once on reaching the article ending, followed by **Keep reading** settling into place. Reduced motion hides the optional marker and leaves a static ending; print omits both. No extra Markdown properties are needed.
 
-**About this site** in the footer unfolds a small typography playground: the paper opens before its words and controls appear, then folds back on closing. Repeated clicks reverse the movement; entering the editor settles it immediately. Readers can edit the specimen, choose Oswald or Newsreader, adjust its weight and change its paper colour. **Another phrase** cycles the phrases defined in `Colophon.astro`; **Reset** restores the defaults. These changes stay within the specimen and are neither saved nor sent anywhere. Escape closes the panel and returns focus to its heading. Without JavaScript, the site note and editable specimen still work; reduced motion removes the effects.
-
-A small discovery: typing exactly `42` in the specimen reveals a Guide entry; editing the number, **Back to the specimen**, **Another phrase** or **Reset** returns to ordinary type. It supports keyboard input and reduced motion.
-
 The Now page ends with a game of keepy-uppy. Tap the ball to keep it up, or use the button, which works from the keyboard. The reader's best score stays in their own browser. Nothing moves until the ball is kicked, so it also works with reduced motion; without JavaScript and in print it is left out.
 
 A viaduct stands at the foot of every page except the 404. A train crosses when a reader arrives, returns the other way next time, and can be called with a click. The scene is drawn only as the footer comes near, follows light and dark, and keeps the seasons by the reader's own calendar: blossom, summer green, copper leaves or snow, with the same months as the lakeside. From 18 to 31 December the train wears lights. Nothing moves but the train and whatever is falling around it, which stops when the train has gone. With reduced motion the train stands still; print and forced colours omit the scene.
@@ -178,7 +173,7 @@ The suite builds an isolated copy with the reading sample, never adding fixtures
 
 The suite reserves port 4335. If it is occupied, check which checkout owns the process before stopping anything; reusing another worktree’s fixture would test its built pages instead of this checkout.
 
-Interaction code lives in `src/components/HomeArrival.astro`, `ResponsiveHeadline.astro`, `ReadingTransition.astro`, `ReadingDetails.astro`, `Footnotes.astro`, `QuotePassage.astro` and `Colophon.astro`, plus `src/scripts/previews.ts` and `src/identity/appearance.js`. Link effects, print and shared motion rules live in `src/styles/global.css`.
+Interaction code lives in `src/components/HomeArrival.astro`, `ResponsiveHeadline.astro`, `ReadingTransition.astro`, `ReadingDetails.astro`, `Footnotes.astro` and `QuotePassage.astro`, plus `src/scripts/previews.ts` and `src/identity/appearance.js`. Link effects, print and shared motion rules live in `src/styles/global.css`.
 
 Do not hand-edit `site/dist/`, `site/.assets/`, `site/.astro/` or `.vercel/output/`; builds regenerate them. Publishing rules live in `src/lib/publishing.ts`, Markdown handling in `src/lib/obsidian.ts` and `src/lib/markdown.ts`, and rendering configuration in `astro.config.ts`.
 

@@ -71,7 +71,7 @@ test('the bookmark tracks prose independently of the footer and adapts to reflow
   expect(markerBounds.x + markerBounds.width).toBeLessThan(proseBounds.x);
   await page.screenshot({ path: testInfo.outputPath('reading-marker-desktop.png') });
   // Expanding content below the article must not redefine how much remains to read.
-  await page.locator('.colophon').evaluate(el => { (el as HTMLDetailsElement).open = true; });
+  await page.locator('.site-footer').evaluate(el => { (el as HTMLElement).style.minHeight = '900px'; });
   await expect.poll(() => markerPosition(page)).toBeCloseTo(.5, 2);
   // A delayed illustration or changed font can genuinely lengthen the article.
   await page.locator('.prose img').evaluate(el => { (el as HTMLElement).style.height = '1000px'; });
