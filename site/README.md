@@ -103,6 +103,7 @@ Use a preview branch for design work. These are the main places to edit; ordinar
 | About heading, biography and portrait reference | `content/index.md` |
 | Now update and Bookshelf entries | `content/Now.md` and `content/Bookshelf.md`; see [Personal pages](AUTHORING.md#now-and-bookshelf). |
 | Now and Bookshelf layouts | `src/components/NowPage.astro` and `src/components/BookshelfPage.astro` |
+| Illustrated book covers: names and lettering, drawings, movement | `src/lib/book-art.ts`, `src/scripts/book-cover-art.ts` and `src/scripts/book-covers.ts` |
 | Homepage introduction and Tools link | [src/pages/index.astro](src/pages/index.astro) |
 | Homepage headline and its pointer/touch response | [src/components/ResponsiveHeadline.astro](src/components/ResponsiveHeadline.astro) |
 | Homepage entrance and opening paper fan | [src/components/HomeArrival.astro](src/components/HomeArrival.astro) |
@@ -129,7 +130,7 @@ Use the browser's **content viewport in CSS pixels**, after its toolbar and tabs
 - **Home:** navigation, the complete introduction and About link, all three selected titles and their metadata, and the complete active preview with its reading link. Changing the preview must keep these in view without moving the section. Lately, tools and the footer follow in the normal scroll flow.
 - **Writing:** the heading, introduction and complete first archive entry; the rest of the archive follows on scroll.
 - **About, Now and articles:** the heading, relevant metadata and the start of the actual content. Longer paragraphs and the rest of the piece scroll naturally; they do not need to fit a screen.
-- **Bookshelf:** the heading, introduction, first shelf heading and identifiable books. In desktop windows up to 900px tall, covers sit beside the titles and authors. Taller windows retain covers above the details.
+- **Bookshelf:** the heading, introduction, first shelf heading and identifiable books. A shelf with illustrated covers stands five across on desktop, three on tablets and two on phones; its cover lettering identifies the books, and the details below can fall past the fold in short windows. On shelves without illustrated covers, in desktop windows up to 900px tall, covers sit beside the titles and authors. Taller windows retain covers above the details.
 - **Phones:** at 390×744, show navigation, the introduction and the complete first selected article, including its Preview control. Smaller windows and enlarged text can require more scrolling.
 
 Homepage display type, preview type and spacing use both viewport width and small viewport height (`svh`) with fixed readable minimums. Shared headers and page-opening spacing also respond to height. Keep article prose at its reading size. Do not force content into `100vh`, hide overflow, truncate previews or scale the whole page to fit. At higher browser zoom, reflow and vertical scrolling take priority over fitting everything above the fold. Longer future titles or excerpts may also require scrolling.

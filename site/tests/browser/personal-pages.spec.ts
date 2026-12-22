@@ -11,7 +11,7 @@ test('personal pages are discoverable without becoming essays or feed entries', 
   await expect(page.locator('.essay-meta, .next-essay')).toHaveCount(0);
   await page.getByRole('navigation', { name: 'Elsewhere' }).getByRole('link', { name: 'Bookshelf', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Currently reading' })).toBeVisible();
-  await expect(page.locator('.book-entry')).toHaveCount(3);
+  await expect(page.locator('.book-entry')).toHaveCount(8);
   await expect(page.locator('.book-jacket img')).toBeVisible();
   await expect(page.getByRole('link', { name: 'A Favourite Book — more about this book' })).toHaveAttribute('href', 'https://example.com/book');
   const feed = await (await request.get('/index.xml')).text();

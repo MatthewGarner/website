@@ -1,11 +1,14 @@
 ---
 import { type Note } from '../lib/content';
+import { bookArt } from '../lib/book-art';
 interface Props { note: Note; }
 const { note } = Astro.props;
 const groups = [
   { status: 'reading', title: 'Currently reading' },
   { status: 'favourite', title: 'Favourites' },
-].map((group) => ({ ...group, books: note.data.books.filter((book) => book.status === group.status) }));
+].map((group) => ({ ...group, books: note.data.books.filter((book) => book.status === group.status) }))
+  .map((group) => ({ ...group, illustrated: group.books.some((book) => book.art && !book.cover) }));
+const firstIllustrated = groups.find((group) => group.illustrated)?.status;
 ---
 <article class="bookshelf-page">
   <header class="page-heading">
@@ -15,11 +18,20 @@ const groups = [
   </header>
   <div class="prose shelf-intro"><slot /></div>
   {groups.filter((group) => group.books.length).map((group) => <section class="shelf-section" aria-labelledby={`shelf-${group.status}`}>
-    <h2 id={`shelf-${group.status}`}>{group.title}</h2>
-    <ul class="book-grid">
+    <div class="shelf-heading">
+      <h2 id={`shelf-${group.status}`}>{group.title}</h2>
+      {group.status === firstIllustrated && <button class="covers-toggle" type="button" data-covers-toggle hidden>Pause covers</button>}
+    </div>
+    <ul class:list={['book-grid', { 'book-shelf': group.illustrated }]}>
       {group.books.map((book, index) => <li class="book-entry">
         <div class:list={['book-jacket', `book-tone-${index % 3}`]}>
-          {book.cover ? <img src={book.cover} alt="" width="240" height="360" loading="lazy" /> :
+          {book.cover ? <img src={book.cover} alt="" width="240" height="360" loading="lazy" /> : book.art ? <div class="book-volume" aria-hidden="true" style={`--ground: ${bookArt[book.art].ground}; --lettering: ${bookArt[book.art].ink}; --size: ${bookArt[book.art].size}cqw`}>
+              <div class="book-cover">
+                <canvas data-book-art={book.art} />
+                <span class="book-cover-title">{bookArt[book.art].lines.map((line) => <span>{line}</span>)}</span>
+                <span class="book-cover-author">{book.author}</span>
+              </div>
+            </div> :
             <div class="book-lettering" aria-hidden="true"><span>{book.title}</span><span>{book.author}</span></div>}
         </div>
         <div class="book-copy">
@@ -31,3 +43,6 @@ const groups = [
     </ul>
   </section>)}
 </article>
+{firstIllustrated && <script>
+  import '../scripts/book-covers';
+</script>}
