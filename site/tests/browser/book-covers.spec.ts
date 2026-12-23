@@ -45,6 +45,23 @@ test('a cover turns towards the pointer without moving the page, then settles', 
   await expect.poll(() => target.locator('.book-volume').evaluate(el => Number((el as HTMLElement).style.getPropertyValue('--near')))).toBe(1);
 });
 
+test('a still cover waits for its real size before it counts as drawn', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  // Hold back the first measurement, which can arrive after the page's own script has finished.
+  await page.addInitScript(() => {
+    const Native = ResizeObserver;
+    window.ResizeObserver = class extends Native {
+      constructor(callback: ResizeObserverCallback) {
+        super((entries, observer) => { setTimeout(() => callback(entries, observer), 1500); });
+      }
+    };
+  });
+  await page.goto('/bookshelf');
+  await expect(page.locator('canvas[data-book-art]')).toHaveCount(bookArtNames.length);
+  expect(await page.locator('canvas[data-drawn]').count()).toBe(0);
+  await expect(page.locator('canvas[data-drawn]')).toHaveCount(bookArtNames.length);
+});
+
 test('reduced motion shows complete, still covers and no pause control', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/bookshelf');

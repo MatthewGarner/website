@@ -8,6 +8,8 @@ interface Cover {
   canvas: HTMLCanvasElement;
   g: CanvasRenderingContext2D;
   clock: number;
+  // A canvas starts at 300 × 150, whatever its place on the page. Draw once it has been measured.
+  sized: boolean;
   visible: boolean;
   active: boolean;
   release: number;
@@ -25,7 +27,7 @@ let previous = 0;
 
 function draw(cover: Cover) {
   const { g, canvas, clock, x, y, near } = cover;
-  if (!canvas.width) return;
+  if (!cover.sized) return;
   g.setTransform(canvas.width / PAGE.width, 0, 0, canvas.height / PAGE.height, 0, 0);
   drawings[cover.art]({ g, t: clock, x, y, near });
   canvas.dataset.drawn = '';
@@ -88,7 +90,8 @@ const sizes = new ResizeObserver((entries) => {
     const cover = covers.find(({ canvas }) => canvas === target)!;
     const ratio = Math.min(2, devicePixelRatio || 1);
     const width = Math.round(cover.canvas.clientWidth * ratio), height = Math.round(cover.canvas.clientHeight * ratio);
-    if (!width || (width === cover.canvas.width && height === cover.canvas.height)) continue;
+    if (!width || !height || (cover.sized && width === cover.canvas.width && height === cover.canvas.height)) continue;
+    cover.sized = true;
     cover.canvas.width = width;
     cover.canvas.height = height;
     draw(cover);
@@ -105,7 +108,7 @@ for (const [index, canvas] of document.querySelectorAll<HTMLCanvasElement>('canv
   const jacket = canvas.closest<HTMLElement>('.book-jacket')!;
   const cover: Cover = {
     art: canvas.dataset.bookArt as BookArt, jacket, volume: canvas.closest<HTMLElement>('.book-volume')!, canvas, g,
-    clock: 4 + index * 3, visible: false, active: false, release: 0, x: 0, y: 0, near: 0, targetX: 0, targetY: 0,
+    clock: 4 + index * 3, sized: false, visible: false, active: false, release: 0, x: 0, y: 0, near: 0, targetX: 0, targetY: 0,
   };
   covers.push(cover);
   jacket.addEventListener('pointerenter', (event) => look(cover, event));
