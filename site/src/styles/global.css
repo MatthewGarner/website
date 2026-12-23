@@ -92,14 +92,11 @@ h1, h2, h3, .article-title { color: var(--heading); font-family: var(--display);
 .draft-notice ul { padding-left: 22px; margin: 16px 0 0; }
 .draft-notice li + li { margin-top: 8px; }
 .draft-label { margin-left: 12px; color: var(--muted); font: 13px ui-monospace, monospace; }
-.tools-note { margin-top: 36px; padding: 25px 0; border-top: 1px solid var(--line); color: var(--muted); font-size: 21px; }
-.tools-note a { color: var(--accent); }
 .now-preview { display: grid; grid-template-columns: 1fr 2fr; gap: 30px; padding: 30px 0; margin-top: 36px; border-top: 1px solid var(--line); }
 .now-preview h2 { font-size: 27px; }
 .now-preview h2 a { text-decoration: none; }
 .now-preview time { display: block; margin-top: 8px; color: var(--muted); font: 13px ui-monospace, monospace; }
 .now-preview > p { max-width: 610px; font-size: 24px; text-wrap: pretty; }
-.now-preview + .tools-note { margin-top: 0; }
 .personal-eyebrow { font-size: 13px; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); margin-bottom: 18px; }
 .now-page { padding-top: 65px; }
 .updated-date { margin-top: 24px; color: var(--muted); font-size: 17px; }
@@ -191,17 +188,16 @@ h1, h2, h3, .article-title { color: var(--heading); font-family: var(--display);
   transition: background-size 240ms cubic-bezier(.22, 1, .36, 1), color 160ms ease;
 }
 :is(.footer-links a, .article-title, .archive-list h2 a, .next-essay a):is(:focus-visible, :active) { background-size: 100% 1px; }
-:is(.intro-copy > a, .all-writing, .text-link, .tools-note a) > span[aria-hidden], .back-link .icon {
+:is(.intro-copy > a, .all-writing, .text-link) > span[aria-hidden], .back-link .icon {
   display: inline-block;
   transition: transform 220ms cubic-bezier(.22, 1, .36, 1);
 }
 .back-link { --arrow-x: -3px; }
-.tools-note a { --arrow-x: 2px; --arrow-y: -2px; }
-:is(.intro-copy > a, .all-writing, .text-link, .tools-note a):is(:focus-visible, :active) > span[aria-hidden],
+:is(.intro-copy > a, .all-writing, .text-link):is(:focus-visible, :active) > span[aria-hidden],
 .back-link:is(:focus-visible, :active) .icon { transform: translate(var(--arrow-x, 3px), var(--arrow-y, 0)); }
 @media (hover: hover) and (pointer: fine) {
   :is(.footer-links a, .article-title, .archive-list h2 a, .next-essay a):hover { background-size: 100% 1px; }
-  :is(.intro-copy > a, .all-writing, .text-link, .tools-note a):hover > span[aria-hidden],
+  :is(.intro-copy > a, .all-writing, .text-link):hover > span[aria-hidden],
   .back-link:hover .icon { transform: translate(var(--arrow-x, 3px), var(--arrow-y, 0)); }
 }
 @media (forced-colors: active) {
@@ -260,7 +256,6 @@ h1, h2, h3, .article-title { color: var(--heading); font-family: var(--display);
   .preview-description { font-size: 25px; }
   .preview-excerpt { font-size: 21px; margin: 17px 0; }
   .preview-copy .text-link { font-size: 21px; }
-  .tools-note { margin-top: 12px; padding: 23px 0; font-size: 19px; }
   .now-preview { grid-template-columns: 1fr; gap: 16px; margin-top: 12px; padding: 24px 0; }
   .now-preview > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px 20px; }
   .now-preview time { margin-top: 0; }
@@ -381,6 +376,6 @@ h1, h2, h3, .article-title { color: var(--heading); font-family: var(--display);
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
-  :is(.intro-copy > a, .all-writing, .text-link, .tools-note a) > span[aria-hidden], .back-link .icon { transform: none !important; }
+  :is(.intro-copy > a, .all-writing, .text-link) > span[aria-hidden], .back-link .icon { transform: none !important; }
   ::view-transition-group(root), ::view-transition-old(root), ::view-transition-new(root) { animation: none !important; }
 }

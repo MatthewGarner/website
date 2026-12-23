@@ -2,6 +2,8 @@ import { hourAt, minutesOf, seasonOf, starlight, LOOKS, SEASONS, WEATHERS, type 
 import { CREAM, SNOW, TAU, blend, clamp, css, disc, mix, rgb, sheet, smooth, spot, type RGB } from './paint';
 import { Robin, type Perch } from './robin';
 import { CLOUD_BASE, aurora, bankAt, cloudscape, laneAt, milecastle, paintLayers, sheep, starfield, treetops, type Cloud, type Layers } from './scenery';
+import { departures } from './departure';
+import { drawVisitors, pageOf, visitorsIn } from './visitors';
 import { moonPath, nearShore, shore, type Box, type Stage } from './stage';
 import { illuminate, look, settle, survey, type Job, type Land, type View } from './terrain';
 
@@ -10,6 +12,7 @@ const scene = find('[data-lakeside]'), canvas = find<HTMLCanvasElement>('[data-l
 const controls = find('[data-lakeside-controls]'), clock = find<HTMLInputElement>('[data-lakeside-time]'), clockFace = find('[data-lakeside-clock]');
 const seasonButton = find<HTMLButtonElement>('[data-lakeside-season]'), weatherButton = find<HTMLButtonElement>('[data-lakeside-weather]');
 const nowButton = find<HTMLButtonElement>('[data-lakeside-now]'), pauseButton = find<HTMLButtonElement>('[data-lakeside-pause]');
+const visitorLine = find('[data-lakeside-visitors]');
 const intro = find('.intro'), introCopy = find('.intro-copy');
 const lines = [...document.querySelectorAll<HTMLElement>('.headline-line')];
 const g = canvas.getContext('2d')!, robinPen = perchCanvas.getContext('2d')!;
@@ -119,7 +122,7 @@ function arrange() {
 // ---- the robin
 
 const ROOM = 104, FOOT = 72;
-let robin: Robin | undefined, arrival = 2;
+let robin: Robin | undefined, arrival = 2, away = false;
 const pointer = { x: -999, y: -999 };
 
 /** Letters with a flat place to stand, and how far along each it is. */
@@ -151,6 +154,7 @@ function perches(): Perch[] {
   return places;
 }
 function visitRobin(seconds: number) {
+  if (away) return;
   if (!robin) {
     // Let the headline settle into place first, then arrive.
     if (moving() && (arrival -= seconds) > 0) return;
@@ -168,6 +172,22 @@ function visitRobin(seconds: number) {
   perchCanvas.style.transform = `translate(${(robin.x - ROOM / 2).toFixed(1)}px, ${(robin.y - FOOT).toFixed(1)}px)`;
   scene.dataset.robin = robin.flying ? 'flying' : robin.perch!.kind;
 }
+
+// ---- the birds of the week
+
+let here = visitorsIn(season), seen: ReturnType<typeof drawVisitors> = [], announced = '';
+/** Says who is about, with a way to read about each bird. Pictures alone would leave some readers out. */
+function introduce() {
+  here = visitorsIn(season);
+  const current = season === seasonOf(new Date()), key = `${current}${season}${here.map(({ slug }) => slug)}`;
+  if (key === announced) return;
+  announced = key;
+  visitorLine.replaceChildren(...here.length ? [current ? 'Here this week: ' : `Here in ${season.toLowerCase()}: `] : [], ...here.flatMap(({ slug, name }, i) => {
+    const link = Object.assign(document.createElement('a'), { href: pageOf(slug), textContent: name });
+    return i ? [i === here.length - 1 ? ' and ' : ', ', link] : [link];
+  }));
+}
+const birdAt = (x: number, y: number, reach: number) => seen.find((bird) => Math.hypot(x - bird.x, y - bird.y) < reach);
 
 // ---- one frame
 
@@ -385,6 +405,7 @@ function draw(seconds: number, now: number, gap = 16) {
     root.style.setProperty('--masthead-ink', hour.inks[0]);
     root.style.setProperty('--intro-ink', hour.inks[1]);
     painted = key;
+    introduce();
   }
   // When frames are already slow, small slices would take an age to add up.
   if (jobs.length) work(clamp(gap * .3, stage.phone ? 5 : 7, 40));
@@ -395,10 +416,11 @@ function draw(seconds: number, now: number, gap = 16) {
   drawWater(shown);
   drawFells(shown);
   drawBank(seconds, wind);
+  seen = drawVisitors(g, stage, hour, t, here);
   drawWeather();
   visitRobin(seconds);
   const hovering = layers.orb && Math.hypot(pointer.x - layers.orb.x, pointer.y - layers.orb.y) < layers.orb.radius * 1.8;
-  const cursor = grabbed ? 'grabbing' : hovering ? 'grab' : '';
+  const cursor = grabbed ? 'grabbing' : hovering ? 'grab' : overScene && birdAt(pointer.x, pointer.y, 20) ? 'pointer' : '';
   if (root.style.cursor !== cursor) root.style.cursor = cursor;
   canvas.toggleAttribute('data-drawn', true);
   scene.dataset.ready = view && shown === 1 && !jobs.length && key === painted ? 'settled' : 'drawing';
@@ -518,10 +540,11 @@ function drag(x: number) {
   leaveNow();
   refresh();
 }
+let overScene = false;
 const inScene = (event: PointerEvent) => {
   pointer.x = event.pageX;
   pointer.y = event.pageY;
-  return stage && event.pageY < stage.height && !(event.target as Element).closest?.('a, button, input');
+  return overScene = stage && event.pageY < stage.height && !(event.target as Element).closest?.('a, button, input');
 };
 addEventListener('pointerdown', (event) => {
   if (!event.isPrimary || event.button || !inScene(event) || !layers) return;
@@ -540,6 +563,18 @@ addEventListener('pointermove', (event) => {
   inScene(event);
   if (grabbed && event.isPrimary) drag(event.pageX);
 }, { passive: true });
+// A click rather than a press, so a swipe that starts on a bird still scrolls.
+addEventListener('click', (event) => {
+  if (event.button || !stage || event.pageY >= stage.height || (event.target as Element).closest?.('a, button, input')) return;
+  if (flock.some((one) => Math.hypot(event.pageX - one.x, event.pageY - one.y + 8) < 20)) return;
+  const bird = birdAt(event.pageX, event.pageY, 24);
+  if (bird) location.assign(pageOf(bird.slug));
+});
+departures({
+  robin: () => robin, ready: moving, light: () => hour.light,
+  leave: () => { away = true; perchCanvas.hidden = true; },
+  back: () => { away = false; robin = undefined; arrival = .6; run(); },
+});
 function release(event: PointerEvent) {
   if (event.pointerType === 'touch') pointer.x = pointer.y = -999;
   if (!grabbed || !event.isPrimary) return;

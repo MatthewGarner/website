@@ -158,6 +158,6 @@ test('the entrance fits narrow screens and hash destinations stay still', async 
   const page = await context.newPage();
   await page.goto('/#projects');
   await expect(page.locator('[data-home-arrival]')).toHaveCount(0);
-  await expect(page.getByRole('complementary', { name: 'Small tools' })).toBeInViewport();
+  await expect(page.getByRole('region', { name: 'Things I’ve made' })).toBeInViewport();
   await context.close();
 });

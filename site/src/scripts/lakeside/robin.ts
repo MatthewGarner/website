@@ -27,6 +27,10 @@ export class Robin {
     Object.assign(this, { x, y, size: perch.size });
     this.fly(perch, 2.4, -20);
   }
+  /** Held to a path drawn elsewhere, for the flight off the page. */
+  soar(x: number, y: number, facing: number) {
+    Object.assign(this, { x, y, facing, flying: true });
+  }
   private fly(perch: Perch, duration?: number, arc?: number) {
     const far = distance(this, perch);
     this.from = { x: this.x, y: this.y, size: this.size };
