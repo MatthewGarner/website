@@ -199,3 +199,12 @@ site fetches another site's assets at runtime. Appearance defaults to the OS, sa
 an override on this origin, and returns to the OS through the footer control.
 Update `src/identity/manifest.json` hashes whenever changing the shared files;
 Tools regenerates its own manifest when importing the snapshot.
+
+The two Latin Newsreader files are cut down from `@fontsource-variable/newsreader` (standard):
+weights 350 to 700, and one optical size (21, the reading size), which takes each from about
+140 KB to under 60 KB. Text set in Newsreader should stay within those weights; above about 40px
+it looks slightly narrower than the full font. To rebuild one, with `pip install fonttools brotli`:
+
+```bash
+fonttools varLib.instancer in.woff2 wght=350:700 opsz=21 -o out.woff2
+```
