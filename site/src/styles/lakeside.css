@@ -40,8 +40,16 @@
 .scene-controls button:hover { color: var(--accent); }
 .scene-controls [data-lakeside-now]:not([data-offered]) { visibility: hidden; }
 .scene-controls [data-lakeside-pause] { margin-left: auto; }
+.scene-visitors { flex: 1 1 0; min-width: 0; text-align: right; line-height: 1.3; }
+.scene-visitors a { display: inline-block; padding-block: 11px; }
 .scene-clock { font: 15px ui-monospace, 'SFMono-Regular', Consolas, monospace; }
 @media (prefers-reduced-motion: reduce) { [data-lakeside-land] { transition: none; } }
+/* With less width the birds take a line of their own, kept open so nothing below moves. */
+@media (max-width: 1050px) { .scene-controls input { flex-basis: 180px; } }
+@media (max-width: 940px) {
+  [data-scene] .scene-controls { flex-wrap: wrap; }
+  .scene-visitors { order: 1; flex-basis: 100%; min-height: 46px; text-align: left; }
+}
 @media (max-width: 760px) {
   :root[data-scene] { --masthead: 117px; --scene: clamp(700px, 96svh, 800px); }
   [data-scene] .intro-copy { padding-top: 16px; }
