@@ -11,7 +11,7 @@ planning and is not automatically published here.
   Tools; refresh `site/src/lib/tool-contract/` with `sync:tool-contract`, never edit
   generated files or add per-tool website branches.
 - Before shipping, read [site/PUBLISHING.md](site/PUBLISHING.md) and
-  [site/HOSTING.md](site/HOSTING.md). Production is branch `v5`, not `main`.
+  [site/HOSTING.md](site/HOSTING.md). Production is branch `main`.
 - Keep unfinished articles as drafts. Preserve published slugs and example snapshots.
 - Use explicit `--repo MatthewGarner/website` with `gh`: this checkout is a fork,
   and GitHub CLI can otherwise select upstream Quartz.

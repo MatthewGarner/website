@@ -2,17 +2,17 @@
 
 [All guides](../README.md) · [Writing and editing](AUTHORING.md) · [Running locally](README.md)
 
-**Save locally → push a branch → open a pull request → checks pass → merge → the website updates.** Merging into `v5` publishes the live site, so write on a branch and never push to `v5` directly. Each pull request gets a protected preview. A failed build leaves the previous successful version live.
+**Save locally → push a branch → open a pull request → checks pass → merge → the website updates.** Merging into `main` publishes the live site, so write on a branch and never push to `main` directly. Each pull request gets a protected preview. A failed build leaves the previous successful version live.
 
 All commands below run from the repository folder, not inside `site/`. Replace example filenames with the files you actually changed.
 
 ## Publish a new piece or an edit
 
-1. Before editing, use your Git app to switch to `v5`, pull the latest changes and create a branch for the piece. With a clean working copy, the terminal equivalent is:
+1. Before editing, use your Git app to switch to `main`, pull the latest changes and create a branch for the piece. With a clean working copy, the terminal equivalent is:
 
    ```sh
-   git switch v5
-   git pull --ff-only origin v5
+   git switch main
+   git pull --ff-only origin main
    git switch -c writing/small-observations
    ```
 
@@ -41,11 +41,11 @@ All commands below run from the repository folder, not inside `site/`. Replace e
    ```
 
    Add any new images separately before committing. For an edit, use a message describing the change. Check the staged files so unrelated work is not included.
-5. Open a pull request into **`v5`** in [your website repository](https://github.com/MatthewGarner/website) and look at the piece on its Vercel preview link.
-6. Choose **Enable auto-merge** to publish as soon as the checks pass, or merge it yourself once they have. If auto-merge is not offered, it is off in the repository settings, the checks have already passed, or `v5` does not require them. A failed check leaves the pull request open and the live site unchanged.
+5. Open a pull request into **`main`** in [your website repository](https://github.com/MatthewGarner/website) and look at the piece on its Vercel preview link.
+6. Choose **Enable auto-merge** to publish as soon as the checks pass, or merge it yourself once they have. If auto-merge is not offered, it is off in the repository settings, the checks have already passed, or `main` does not require them. A failed check leaves the pull request open and the live site unchanged.
 7. Wait for the production deployment to show **Ready** in [Vercel](https://vercel.com/matthew-garners-projects/my-web-quartz). Open the [live site](https://www.matthewgarner.me), then the piece itself. New listed pieces appear in [Writing](https://www.matthewgarner.me/writing); the homepage follows its own featured selection.
 
-If Obsidian or another Git tool commits and pushes automatically, point it at a branch such as `writing`, not `v5`. The repository is public, so anything pushed can be read there, drafts included. Keep `draft: true` during local writing and previewing.
+If Obsidian or another Git tool commits and pushes automatically, point it at a branch such as `writing`, not `main`. The repository is public, so anything pushed can be read there, drafts included. Keep `draft: true` during local writing and previewing.
 
 ## Preview unfinished writing or a design change
 
@@ -53,7 +53,7 @@ For everyday writing, leave `draft: true` (or `publish: false`), run `npm run de
 
 For a shareable preview of an unfinished piece or design change:
 
-1. Starting from an up-to-date `v5`, create a branch with an unused name:
+1. Starting from an up-to-date `main`, create a branch with an unused name:
 
    ```sh
    git switch -c codex/site-preview
@@ -66,8 +66,8 @@ For a shareable preview of an unfinished piece or design change:
    git push -u origin codex/site-preview
    ```
 
-4. Open a pull request into **`v5`** in [your website repository](https://github.com/MatthewGarner/website). Follow its Vercel deployment link and sign in when prompted. Check the page on a phone-sized screen and in both appearances.
-5. Merge only when the piece and checks are ready: that merge publishes production. To merge design changes while keeping a piece unpublished, restore its draft flag first. Return your local checkout to `v5` and pull before starting the next piece.
+4. Open a pull request into **`main`** in [your website repository](https://github.com/MatthewGarner/website). Follow its Vercel deployment link and sign in when prompted. Check the page on a phone-sized screen and in both appearances.
+5. Merge only when the piece and checks are ready: that merge publishes production. To merge design changes while keeping a piece unpublished, restore its draft flag first. Return your local checkout to `main` and pull before starting the next piece.
 
 A preview branch leaves the live site unchanged, but its source is still in a public repository. If your Git tool auto-syncs, check that it is pushing the branch you intend.
 

@@ -186,7 +186,7 @@ state. Embedded controls must remain useful in the article's narrower layout.
 
 Follow [Publishing](PUBLISHING.md). Set the article's `draft: false`, remove
 `publish: false` if present, and commit its Markdown, manifest and image together.
-A `v5` merge publishes the website. For a tool already in the website catalogue,
+A merge into `main` publishes the website. For a tool already in the website catalogue,
 ordinary article work changes content only.
 
 When Tools releases a new tool or changes the interface, deploy Tools **first**,
