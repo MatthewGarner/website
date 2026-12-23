@@ -2,7 +2,7 @@
 
 [Live site](https://www.matthewgarner.me) · [Repository](https://github.com/MatthewGarner/website)
 
-Write in Obsidian, save Markdown in `content/`, then commit and push to `v5` to publish. Vercel builds the Astro site and updates the live website when its checks pass. Saving a file alone does not publish it, unless your Git tool is configured to push automatically.
+Write in Obsidian, save Markdown in `content/`, push it on a branch and open a pull request into `main`. Merging the pull request publishes: Vercel builds the Astro site and updates the live website. Saving a file alone does not publish it.
 
 ## Guides
 

@@ -189,7 +189,7 @@ Do not hand-edit `site/dist/`, `site/.assets/`, `site/.astro/` or `.vercel/outpu
 | Tests cannot find built pages | Run `build:release`, which builds before testing. |
 | Node or dependency errors | Use Node 26 and rerun `npm ci`. |
 | Preview exits before starting, or a local request reports `EPERM` | A restricted execution environment can block listening on or connecting to a local port. Allow local-server access there, or run the command in your normal terminal. |
-| A Git push succeeds but the live site stays old | Check the branch and the Vercel build log. Only `v5` publishes production; an errored build leaves the previous site live. |
+| A Git push succeeds but the live site stays old | Check the branch and the Vercel build log. Only `main` publishes production; an errored build leaves the previous site live. |
 
 ### Shared identity
 

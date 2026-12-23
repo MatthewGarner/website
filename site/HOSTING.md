@@ -9,7 +9,7 @@ The site is hosted on Vercel at [www.matthewgarner.me](https://www.matthewgarner
 | Setting | Value |
 | --- | --- |
 | GitHub repository | `MatthewGarner/website` |
-| Production branch | `v5` |
+| Production branch | `main` |
 | Vercel project | [matthew-garners-projects/my-web-quartz](https://vercel.com/matthew-garners-projects/my-web-quartz) |
 | Project ID | `prj_8vVA6l6X8f3iSH5QqGmLr7oe9fuj` |
 | Project root | Repository root |
@@ -51,7 +51,7 @@ The apex domain’s existing 308 redirect is checked before the final page respo
 For a problem with article text, publish a correction using the [normal workflow](PUBLISHING.md#correct-or-remove-something). For a broken deployment:
 
 1. Open this project’s deployments in Vercel, find the last known good production deployment and use its rollback action to restore service.
-2. Revert the offending change on `v5`, preserving later writing, so the next Git deployment does not reintroduce it. Use a revert commit rather than resetting the branch or force-pushing.
+2. Revert the offending change on `main`, preserving later writing, so the next Git deployment does not reintroduce it. Use a revert commit rather than resetting the branch or force-pushing.
 3. After deployment, run the public checks above and open the affected page.
 
 ### Emergency return to Quartz
