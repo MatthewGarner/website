@@ -39,7 +39,7 @@ test('every published note and old alias has a built public page', () => {
   assert.ok(fs.existsSync('dist/images/profile.jpg'));
   const listed = notes.filter((note) => !matter.read(note.file).data.unlisted);
   assert.equal((fs.readFileSync('dist/index.xml', 'utf8').match(/<item>/g) ?? []).length, listed.filter((note) => !isPersonalPage(note.slug)).length);
-  assert.equal((fs.readFileSync('dist/sitemap.xml', 'utf8').match(/<url>/g) ?? []).length, listed.length + 3);
+  assert.equal((fs.readFileSync('dist/sitemap.xml', 'utf8').match(/<url>/g) ?? []).length, listed.length + 4);
 });
 
 test('Obsidian image sizes, wikilinks, callouts and Markdown links render', async () => {

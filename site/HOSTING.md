@@ -84,3 +84,7 @@ The release tests create an isolated copy with draft notes, exercise their pages
 `scripts/package-vercel.ts` adds the security headers to every response in the generated `config.json`; root `vercel.json` headers would be ignored by a Build Output package. The Content-Security-Policy allows scripts from this site plus the SHA-256 hash of each inline script in the build, which is recomputed whenever the site is packaged. Frames are allowed only from the Tools origin, for article embeds. The Vercel preview toolbar is blocked by this policy, which is expected. If you add a third-party script, font, image host or embed, extend the policy there; `tests/hosting.test.ts` fails if any rendered inline script is not allowed.
 
 The October 2026 `http-cache-semantics` advisory was fixed by Astro 7.4.14 (4 December 2026). Do not use `npm audit fix --force`: it may propose an Astro downgrade.
+
+## Visit counts
+
+Visits are counted with Vercel Web Analytics, which must be switched on for the project under Analytics in Vercel. `src/scripts/visits.ts` sends only a page's address, only on `www.matthewgarner.me`, and never for a reader who has switched it off on `/privacy` or whose browser sends Global Privacy Control. Vercel's script is served from this site, so the security policy needs no exception.

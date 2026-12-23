@@ -1,0 +1,23 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+<BaseLayout title="Privacy" description="What is counted when you visit, and how to switch it off.">
+  <article class="essay"><header class="essay-heading"><h1>Privacy</h1></header>
+    <div class="prose">
+      <p>I count visits to see which pages are read. Vercel, which hosts this site, does the counting for me.</p>
+      <p>Each count holds the page’s address, the site you came from, your country, region and city, and your type of device and browser. Anything in the address after a ? or # is removed first.</p>
+      <p>There are no cookies and no adverts. Vercel tells repeat visits apart for up to 24 hours, then discards that link. <a href="https://vercel.com/docs/analytics/privacy-policy">Read how Vercel handles the counts</a>.</p>
+      <h2>Your choice</h2>
+      <div data-visits>
+        <p role="status">Visits are counted only when JavaScript is on.</p>
+        <p><button class="visits-switch" type="button" hidden>Don’t count my visits</button></p>
+      </div>
+      <p>This choice is kept in this browser, for this site only. <a href="https://tools.matthewgarner.me/privacy/">Tools</a>, <a href="https://energy.matthewgarner.me/privacy/">Energy</a> and <a href="https://nature.matthewgarner.me/#visits">The Shifting Field</a> each have their own.</p>
+    </div>
+  </article>
+</BaseLayout>
+<style>
+  .visits-switch { min-height: 44px; padding: 8px 18px; border: 1px solid currentColor; background: none; color: inherit; font: inherit; cursor: pointer; }
+  .visits-switch[hidden] { display: none; }
+  .visits-switch:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+</style>

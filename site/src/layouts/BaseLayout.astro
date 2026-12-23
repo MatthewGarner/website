@@ -104,6 +104,7 @@ const speculationRules = JSON.stringify({ prerender: [{
           <a href="/index.xml">RSS</a>
           <a href="https://github.com/matthewgarner">GitHub</a>
           <a href="https://www.linkedin.com/in/matthew-garner-uk/">LinkedIn</a>
+          <a href="/privacy" aria-current={current.replace(/\/$/, '') === '/privacy' ? 'page' : undefined}>Privacy</a>
         </nav>
         <button class="mg-theme-reset" type="button" data-mg-theme-reset hidden>Use system appearance</button>
       </footer>
@@ -111,6 +112,8 @@ const speculationRules = JSON.stringify({ prerender: [{
     {viaduct && <Viaduct />}
     <script>
       import '../identity/appearance.js';
+      import '../scripts/visits';
     </script>
+    {import.meta.env.PROD && <script is:inline defer src="/_vercel/insights/script.js" data-disable-auto-track="1"></script>}
   </body>
 </html>

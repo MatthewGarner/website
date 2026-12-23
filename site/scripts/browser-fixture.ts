@@ -39,6 +39,8 @@ http.createServer((request, response) => {
   let file: string;
   try { file = path.resolve(dist, '.' + decodeURIComponent(new URL(request.url!, 'http://localhost').pathname)); }
   catch { response.writeHead(400).end(); return; }
+  // Vercel adds this script to the live site. Here it records nothing.
+  if (file === path.join(dist, '_vercel/insights/script.js')) { response.writeHead(200, { 'Content-Type': 'text/javascript' }).end(); return; }
   if (file !== dist && !file.startsWith(dist + path.sep)) { response.writeHead(404).end(); return; }
   if (fs.existsSync(file) && fs.statSync(file).isDirectory()) file = path.join(file, 'index.html');
   if (!fs.existsSync(file)) { response.writeHead(404).end(); return; }
