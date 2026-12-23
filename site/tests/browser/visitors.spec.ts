@@ -11,7 +11,7 @@ test('the birds over the lake are named, linked and follow the season', async ({
   await page.clock.setFixedTime(new Date('2026-12-23T12:00:00Z'));
   await page.goto('/');
   await expect(visitors(page)).toHaveText('Here this week: Redwings and Fieldfares');
-  await expect(visitors(page).getByRole('link', { name: 'Redwings' })).toHaveAttribute('href', `${NATURE}#bird=redwing`);
+  await expect(visitors(page).getByRole('link', { name: 'Redwings' })).toHaveAttribute('href', 'https://www.rspb.org.uk/birds-and-wildlife/redwing');
   await page.getByRole('button', { name: 'Season' }).click();
   await expect(visitors(page)).toContainText('Here in spring: ');
   await expect(visitors(page)).toContainText('Swallows');

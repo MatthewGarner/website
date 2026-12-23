@@ -176,7 +176,7 @@ function visitRobin(seconds: number) {
 // ---- the birds of the week
 
 let here = visitorsIn(season), seen: ReturnType<typeof drawVisitors> = [], announced = '';
-/** Says who is about, with a way to each bird's own page. Pictures alone would leave some readers out. */
+/** Says who is about, with a way to read about each bird. Pictures alone would leave some readers out. */
 function introduce() {
   here = visitorsIn(season);
   const current = season === seasonOf(new Date()), key = `${current}${season}${here.map(({ slug }) => slug)}`;

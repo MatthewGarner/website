@@ -24,7 +24,8 @@ export function visitorsIn(season: Season, today = new Date()) {
   return VISITORS.filter(({ year }) => Number(year[week]) >= 5)
     .sort((a, b) => Number(b.year[week]) - Number(a.year[week])).slice(0, 3);
 }
-export const pageOf = (slug: string) => `https://nature.matthewgarner.me/#bird=${slug}`;
+/** The RSPB's guide to each bird, which files them under the same names. */
+export const pageOf = (slug: string) => `https://www.rspb.org.uk/birds-and-wildlife/${slug}`;
 
 /** A bird on the wing, seen from a little above and heading along the x axis. One unit is half its wingspan. */
 function flyer(g: Pen, { kind, back, mark, slug }: Visitor, x: number, y: number, size: number, heading: number, open: number, dusk: number) {
