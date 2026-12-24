@@ -4,6 +4,7 @@ import path from 'node:path';
 import http from 'node:http';
 import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
+import matter from 'gray-matter';
 import { securityHeaders } from '../src/lib/security-headers';
 import { bookArtNames } from '../src/lib/book-art';
 
@@ -17,6 +18,18 @@ for (const signal of ['SIGTERM', 'SIGINT'] as const) process.on(signal, () => pr
 for (const entry of ['src', 'astro.config.ts', 'tsconfig.json', 'package.json']) fs.cpSync(path.join(source, entry), path.join(project, entry), { recursive: true });
 fs.symlinkSync(path.join(source, 'node_modules'), path.join(project, 'node_modules'), 'dir');
 fs.cpSync(path.join(source, '../content'), path.join(directory, 'content'), { recursive: true });
+// The homepage tests name these three pieces. Pin them here so that choosing different
+// homepage writing in content/ cannot fail the checks.
+const homepage = ['The gardening metaphor.md', 'Rediscovering the joy of running.md', 'Drifting.md'];
+for (const entry of fs.readdirSync(path.join(directory, 'content'), { recursive: true, encoding: 'utf8' })) {
+  if (!entry.endsWith('.md') || entry.split(path.sep)[0] === 'templates') continue;
+  const file = path.join(directory, 'content', entry);
+  const { data, content } = matter(fs.readFileSync(file, 'utf8'));
+  const order = homepage.indexOf(entry) + 1;
+  if (!order && !data.featured) continue;
+  const { featured, featureOrder, ...rest } = data;
+  fs.writeFileSync(file, matter.stringify(content, order ? { ...rest, featured: true, featureOrder: order } : rest));
+}
 let sample = fs.readFileSync(path.join(source, 'tests/fixtures/reading-sample.md'), 'utf8');
 sample += '\n\nA repeated reference checks keyboard return.[^pace]\n';
 sample = sample.replace('This footnote is deliberately brief.', 'This footnote is deliberately brief. See [Drifting](/drifting).');

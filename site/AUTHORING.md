@@ -116,6 +116,12 @@ A sentence with a footnote.[^aside]
 
 Note links can include headings. Local drafts can link to each other. In published builds, missing, unpublished or ambiguous note links stop the build; give a link the exact note path when two notes share a name. Whole-note embeds such as `![[Drifting]]`, block references and collapsible Obsidian callouts are not supported; basic callouts render as visible asides.
 
+Link by filename, displayed title, slug or alias. Three things to watch:
+
+- A filename containing `#` cannot be linked by name, because `#` starts a heading. Use the slug instead: `[[pet-peeves-1|an earlier grumble]]`.
+- Headings are not checked. `[[Now#Outside work]]` still builds if that heading is later renamed, and then opens the top of the page.
+- Ordinary web paths such as `[Drifting](/drifting)` are not checked either. Prefer `[[Drifting]]`, which stops the build if the piece goes missing.
+
 Put public images in `content/images/` and refer to them from a note:
 
 ```markdown
