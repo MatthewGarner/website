@@ -97,7 +97,6 @@ h1, h2, h3, .article-title { color: var(--heading); font-family: var(--display);
 .now-preview h2 a { text-decoration: none; }
 .now-preview time { display: block; margin-top: 8px; color: var(--muted); font: 13px ui-monospace, monospace; }
 .now-preview > p { max-width: 610px; font-size: 24px; text-wrap: pretty; }
-.personal-eyebrow { font-size: 13px; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); margin-bottom: 18px; }
 .now-page { padding-top: 65px; }
 .updated-date { margin-top: 24px; color: var(--muted); font-size: 17px; }
 .bookshelf-page { padding-bottom: 55px; }
