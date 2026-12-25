@@ -34,7 +34,8 @@ test('new pages fit narrow screens and remain accessible in both appearances', a
     }
   }
   for (const colorScheme of ['light', 'dark'] as const) {
-    await page.emulateMedia({ colorScheme });
+    // Entries fade in as they cross the fold, so judge every one at rest. motion.spec.ts covers the fade.
+    await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
     for (const route of ['/now', '/bookshelf']) {
       await page.goto(route);
       const results = await new AxeBuilder({ page }).analyze();
