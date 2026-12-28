@@ -84,6 +84,48 @@ test('mist hides the way home until it is wiped, and creeps back', async ({ page
   await expect.poll(() => mistAt(page, .3, .7), { timeout: 25_000 }).toBeGreaterThan(80);
 });
 
+/** Drags a real finger up the screen, so the browser decides between scrolling and wiping. */
+async function swipeUp(page: Page, x: number, from: number, to: number) {
+  const session = await page.context().newCDPSession(page);
+  await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y: from }] });
+  for (let step = 1; step <= 12; step++) {
+    await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: from + (to - from) * step / 12 }] });
+    await page.waitForTimeout(16);
+  }
+  await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await page.waitForTimeout(300);
+}
+
+test('a finger wipes the mist up and down without scrolling the page', async ({ browser, baseURL, browserName }) => {
+  test.skip(browserName !== 'chromium', 'only Chromium can send real touch gestures');
+  for (const viewport of [{ width: 390, height: 664 }, { width: 375, height: 553 }]) {
+    const context = await browser.newContext({ baseURL, ...phone, viewport });
+    const page = await context.newPage();
+    await page.goto('/404.html');
+    const box = (await page.locator('[data-valley]').boundingBox())!;
+    const y = (share: number) => box.y + box.height * share;
+    // The page has somewhere to scroll to, or staying still would prove nothing.
+    expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeGreaterThan(40);
+    await swipeUp(page, box.width * .25, y(.8), y(.4));
+    expect(await page.evaluate(() => scrollY)).toBe(0);
+    for (const share of [.75, .6, .45]) expect(await mistAt(page, .25, share)).toBeLessThan(60);
+    // The band outside the mist still moves the page.
+    await swipeUp(page, viewport.width / 2, box.y - 10, 5);
+    expect(await page.evaluate(() => scrollY)).toBeGreaterThan(20);
+    await context.close();
+  }
+});
+
+test('where the mist fills a phone on its side, a finger can still scroll past it', async ({ browser, baseURL, browserName }) => {
+  test.skip(browserName !== 'chromium', 'only Chromium can send real touch gestures');
+  const context = await browser.newContext({ baseURL, ...phone, viewport: { width: 844, height: 340 } });
+  const page = await context.newPage();
+  await page.goto('/404.html');
+  await swipeUp(page, 200, 300, 100);
+  expect(await page.evaluate(() => scrollY)).toBeGreaterThan(100);
+  await context.close();
+});
+
 test('left alone, the mist lifts around a working signpost', async ({ page }) => {
   await page.goto('/404.html');
   await expect.poll(() => mistAt(page, .62, .75), { timeout: 20_000 }).toBeLessThan(10);
