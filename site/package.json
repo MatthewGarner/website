@@ -22,10 +22,10 @@
   "dependencies": {
     "@astrojs/markdown-remark": "7.4.0",
     "@astrojs/rss": "4.0.20",
-    "@fontsource-variable/newsreader": "5.3.1",
-    "@fontsource-variable/oswald": "5.3.1",
+    "@fontsource-variable/newsreader": "6.0.0",
+    "@fontsource-variable/oswald": "6.0.0",
     "@phosphor-icons/core": "2.1.1",
-    "astro": "7.5.2",
+    "astro": "7.5.3",
     "fontkit": "3.1.1",
     "github-slugger": "2.0.0",
     "gray-matter": "4.0.3",
